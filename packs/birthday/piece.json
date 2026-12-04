@@ -1,0 +1,26 @@
+{
+  "id": "birthday",
+  "version": "1.0.0",
+  "sdk": 1,
+  "surface": "stage",
+  "title": "Birthday Stage",
+  "about": "A particle galaxy collapses into a star, bursts into their age and blooms into a beating heart, with fireworks, lanterns and wishes that become stars.",
+  "locales": {
+    "zh-CN": { "title": "生日舞台", "about": "粒子星系坍缩成一颗星，炸开成年龄数字，再绽放成跳动的心，烟花、孔明灯，愿望会变成星星留下。" },
+    "ja": { "title": "バースデーステージ", "about": "粒子の銀河が星になり、年齢の数字にはじけ、鼓動するハートに。花火と灯籠、願いは星になって残ります。" },
+    "ko": { "title": "생일 무대", "about": "입자 은하가 별로 모였다가 나이 숫자로 터지고 뛰는 하트가 됩니다. 불꽃과 등불, 소원은 별로 남아요." },
+    "de": { "title": "Geburtstagsbühne", "about": "Eine Partikelgalaxie wird zum Stern, zerplatzt zum Alter und erblüht zum schlagenden Herzen, mit Feuerwerk und Wunschsternen." },
+    "fr": { "title": "Scène d'anniversaire", "about": "Une galaxie de particules devient étoile, éclate en âge puis en cœur battant, avec feux d'artifice et vœux étoilés." },
+    "es": { "title": "Escenario de cumpleaños", "about": "Una galaxia de partículas se vuelve estrella, estalla en la edad y florece en un corazón que late, con fuegos y deseos estelares." }
+  },
+  "occasions": ["birthday"],
+  "art": "ember",
+  "slots": {
+    "lang": { "type": "text", "from": "host", "host": "user.language", "max": 16 },
+    "name": { "type": "text", "from": "ai", "max": 24, "about": "What you call the birthday person, as it should appear in the greeting. Leave empty if you do not know." },
+    "age": { "type": "number", "from": "ai", "about": "The age they turn today, only if you know it for sure; otherwise leave it out and the piece skips the number." },
+    "message": { "type": "text", "from": "ai", "max": 160, "about": "Your birthday message in their language: one or two warm sentences that only you could write, drawn from what you know about them." },
+    "from": { "type": "text", "from": "host", "host": "character.name", "max": 40 },
+    "date": { "type": "text", "from": "host", "host": "date.iso", "max": 10 }
+  }
+}

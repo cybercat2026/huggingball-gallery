@@ -1,0 +1,25 @@
+{
+  "id": "friday-sunset",
+  "version": "1.0.0",
+  "sdk": 1,
+  "surface": "desktop",
+  "title": "Friday Sunset",
+  "about": "A small window on the desktop where the sun sets as the last workday hours run out; at clock-out the sky turns to a starry weekend and the companion's note appears.",
+  "locales": {
+    "zh-CN": { "title": "周五日落", "about": "桌面上的小窗：最后几个工作小时里太阳慢慢落下，到点下班时天空换成周末的星空，再露出一句留言。" },
+    "ja": { "title": "金曜の夕暮れ", "about": "残りの勤務時間に合わせて夕日が沈む小窓。定時になると週末の星空と一言メモが現れます。" },
+    "ko": { "title": "금요일 노을", "about": "남은 근무 시간 동안 해가 지는 작은 창. 퇴근 시간이 되면 주말 별하늘과 한마디가 나타나요." },
+    "de": { "title": "Freitagssonnenuntergang", "about": "Ein kleines Fenster, in dem die Sonne mit den letzten Arbeitsstunden sinkt; zum Feierabend ein Sternenhimmel und eine Notiz." },
+    "fr": { "title": "Coucher de soleil du vendredi", "about": "Une petite fenêtre où le soleil descend avec les dernières heures de travail ; à la sortie, un ciel étoilé et un mot." },
+    "es": { "title": "Atardecer del viernes", "about": "Una ventanita donde el sol baja con las últimas horas de trabajo; a la salida, un cielo estrellado y una nota." }
+  },
+  "occasions": ["friday-evening"],
+  "art": "custom",
+  "size": { "width": 380, "height": 240 },
+  "slots": {
+    "lang": { "type": "text", "from": "host", "host": "user.language", "max": 16 },
+    "end": { "type": "text", "from": "host", "host": "work.end", "max": 5 },
+    "name": { "type": "text", "from": "ai", "max": 24, "about": "What you call the user. Leave empty if you do not know." },
+    "note": { "type": "text", "from": "ai", "max": 90, "about": "One short line for the start of their weekend, in their language, about a plan or wish of theirs you know." }
+  }
+}

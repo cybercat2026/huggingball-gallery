@@ -1,0 +1,407 @@
+{
+  "format": 1,
+  "occasions": [
+    {
+      "id": "new-year",
+      "title": "New Year's Day",
+      "locales": {
+        "zh-CN": "元旦",
+        "ja": "元日",
+        "ko": "새해 첫날",
+        "de": "Neujahr",
+        "fr": "Jour de l'An",
+        "es": "Año Nuevo"
+      },
+      "rule": {
+        "date": "01-01"
+      },
+      "stage": true
+    },
+    {
+      "id": "valentines-day",
+      "title": "Valentine's Day",
+      "locales": {
+        "zh-CN": "情人节",
+        "ja": "バレンタインデー",
+        "ko": "밸런타인데이",
+        "de": "Valentinstag",
+        "fr": "Saint-Valentin",
+        "es": "San Valentín"
+      },
+      "rule": {
+        "date": "02-14"
+      },
+      "stage": true
+    },
+    {
+      "id": "april-fools",
+      "title": "April Fools' Day",
+      "locales": {
+        "zh-CN": "愚人节",
+        "ja": "エイプリルフール",
+        "ko": "만우절",
+        "de": "Aprilscherz-Tag",
+        "fr": "Poisson d'avril",
+        "es": "Día de los Inocentes de abril"
+      },
+      "rule": {
+        "date": "04-01"
+      },
+      "stage": true
+    },
+    {
+      "id": "labor-day",
+      "title": "Labor Day",
+      "locales": {
+        "zh-CN": "劳动节",
+        "ja": "メーデー",
+        "ko": "노동절",
+        "de": "Tag der Arbeit",
+        "fr": "Fête du Travail",
+        "es": "Día del Trabajo"
+      },
+      "rule": {
+        "date": "05-01"
+      },
+      "stage": true
+    },
+    {
+      "id": "childrens-day",
+      "title": "Children's Day",
+      "locales": {
+        "zh-CN": "儿童节",
+        "ja": "こどもの日",
+        "ko": "어린이날",
+        "de": "Kindertag",
+        "fr": "Journée des enfants",
+        "es": "Día del Niño"
+      },
+      "rule": {
+        "date": "06-01"
+      },
+      "preferredRegions": [
+        "CN"
+      ],
+      "stage": true
+    },
+    {
+      "id": "programmers-day",
+      "title": "1024 Programmers' Day",
+      "locales": {
+        "zh-CN": "1024 程序员节",
+        "ja": "1024 プログラマーの日",
+        "ko": "1024 프로그래머의 날",
+        "de": "1024 Tag der Programmierer",
+        "fr": "1024 Journée des programmeurs",
+        "es": "1024 Día del Programador"
+      },
+      "rule": {
+        "date": "10-24"
+      },
+      "stage": true
+    },
+    {
+      "id": "halloween",
+      "title": "Halloween",
+      "locales": {
+        "zh-CN": "万圣节",
+        "ja": "ハロウィン",
+        "ko": "핼러윈",
+        "de": "Halloween",
+        "fr": "Halloween",
+        "es": "Halloween"
+      },
+      "rule": {
+        "date": "10-31"
+      },
+      "stage": true
+    },
+    {
+      "id": "christmas-eve",
+      "title": "Christmas Eve",
+      "locales": {
+        "zh-CN": "平安夜",
+        "ja": "クリスマスイブ",
+        "ko": "크리스마스이브",
+        "de": "Heiligabend",
+        "fr": "Réveillon de Noël",
+        "es": "Nochebuena"
+      },
+      "rule": {
+        "date": "12-24"
+      },
+      "stage": true
+    },
+    {
+      "id": "christmas",
+      "title": "Christmas",
+      "locales": {
+        "zh-CN": "圣诞节",
+        "ja": "クリスマス",
+        "ko": "크리스마스",
+        "de": "Weihnachten",
+        "fr": "Noël",
+        "es": "Navidad"
+      },
+      "rule": {
+        "date": "12-25"
+      },
+      "stage": true
+    },
+    {
+      "id": "new-years-eve",
+      "title": "New Year's Eve",
+      "locales": {
+        "zh-CN": "跨年夜",
+        "ja": "大晦日",
+        "ko": "새해 전야",
+        "de": "Silvester",
+        "fr": "Saint-Sylvestre",
+        "es": "Nochevieja"
+      },
+      "rule": {
+        "date": "12-31"
+      },
+      "stage": true
+    },
+    {
+      "id": "spring-festival",
+      "title": "Spring Festival",
+      "locales": {
+        "zh-CN": "春节",
+        "ja": "春節",
+        "ko": "춘절",
+        "de": "Frühlingsfest",
+        "fr": "Fête du Printemps",
+        "es": "Fiesta de la Primavera"
+      },
+      "rule": {
+        "holiday": [
+          "spring festival",
+          "chinese new year",
+          "lunar new year",
+          "春节"
+        ]
+      },
+      "regions": [
+        "CN"
+      ],
+      "stage": true
+    },
+    {
+      "id": "mid-autumn",
+      "title": "Mid-Autumn Festival",
+      "locales": {
+        "zh-CN": "中秋节",
+        "ja": "中秋節",
+        "ko": "중추절",
+        "de": "Mondfest",
+        "fr": "Fête de la mi-automne",
+        "es": "Festival del Medio Otoño"
+      },
+      "rule": {
+        "holiday": [
+          "mid-autumn",
+          "中秋"
+        ]
+      },
+      "regions": [
+        "CN"
+      ],
+      "stage": true
+    },
+    {
+      "id": "public-holiday",
+      "title": "Public holiday",
+      "locales": {
+        "zh-CN": "法定节假日",
+        "ja": "祝日",
+        "ko": "공휴일",
+        "de": "Feiertag",
+        "fr": "Jour férié",
+        "es": "Día festivo"
+      },
+      "rule": {
+        "dayKind": "holiday"
+      },
+      "stage": true
+    },
+    {
+      "id": "makeup-workday",
+      "title": "Make-up workday",
+      "locales": {
+        "zh-CN": "调休补班日",
+        "ja": "振替出勤日",
+        "ko": "대체 근무일",
+        "de": "Nachholarbeitstag",
+        "fr": "Jour de travail compensé",
+        "es": "Día laborable de recuperación"
+      },
+      "rule": {
+        "dayKind": "makeup"
+      },
+      "regions": [
+        "CN"
+      ],
+      "stage": false
+    },
+    {
+      "id": "friday-evening",
+      "title": "Friday evening",
+      "locales": {
+        "zh-CN": "周五傍晚",
+        "ja": "金曜の夕方",
+        "ko": "금요일 저녁",
+        "de": "Freitagabend",
+        "fr": "Vendredi soir",
+        "es": "Viernes por la tarde"
+      },
+      "rule": {
+        "weekday": "fri",
+        "after": "16:00"
+      },
+      "stage": false
+    },
+    {
+      "id": "payday",
+      "title": "Payday",
+      "locales": {
+        "zh-CN": "发薪日",
+        "ja": "給料日",
+        "ko": "월급날",
+        "de": "Zahltag",
+        "fr": "Jour de paie",
+        "es": "Día de pago"
+      },
+      "rule": {
+        "signal": "official.realtime-salary:salary.payday",
+        "calendar": [
+          "payday",
+          "发薪",
+          "发工资"
+        ]
+      },
+      "stage": true
+    },
+    {
+      "id": "birthday",
+      "title": "Birthday",
+      "locales": {
+        "zh-CN": "生日",
+        "ja": "誕生日",
+        "ko": "생일",
+        "de": "Geburtstag",
+        "fr": "Anniversaire",
+        "es": "Cumpleaños"
+      },
+      "rule": {
+        "signal": "official.time:anniversary.today",
+        "match": [
+          "birthday",
+          "生日",
+          "誕生日",
+          "생일"
+        ],
+        "calendar": [
+          "birthday",
+          "生日",
+          "誕生日",
+          "생일"
+        ]
+      },
+      "stage": true
+    },
+    {
+      "id": "anniversary",
+      "title": "Anniversary",
+      "locales": {
+        "zh-CN": "纪念日",
+        "ja": "記念日",
+        "ko": "기념일",
+        "de": "Jahrestag",
+        "fr": "Anniversaire de couple",
+        "es": "Aniversario"
+      },
+      "rule": {
+        "signal": "official.time:anniversary.today",
+        "calendar": [
+          "anniversary",
+          "纪念日",
+          "記念日",
+          "기념일"
+        ]
+      },
+      "stage": true
+    },
+    {
+      "id": "launch-day",
+      "title": "Launch day",
+      "locales": {
+        "zh-CN": "上线日",
+        "ja": "リリース日",
+        "ko": "출시일",
+        "de": "Launch-Tag",
+        "fr": "Jour de lancement",
+        "es": "Día de lanzamiento"
+      },
+      "rule": {
+        "calendar": [
+          "launch",
+          "release",
+          "上线",
+          "发版",
+          "答辩",
+          "defense"
+        ]
+      },
+      "stage": true
+    },
+    {
+      "id": "trip-day",
+      "title": "Trip day",
+      "locales": {
+        "zh-CN": "出发日",
+        "ja": "出発の日",
+        "ko": "여행 출발일",
+        "de": "Reisetag",
+        "fr": "Jour du départ",
+        "es": "Día de viaje"
+      },
+      "rule": {
+        "calendar": [
+          "vacation",
+          "trip",
+          "旅行",
+          "出发",
+          "度假"
+        ]
+      },
+      "stage": true
+    },
+    {
+      "id": "bond-milestone",
+      "title": "Days together",
+      "locales": {
+        "zh-CN": "相伴纪念日",
+        "ja": "一緒に過ごした記念日",
+        "ko": "함께한 기념일",
+        "de": "Gemeinsame Tage",
+        "fr": "Jours ensemble",
+        "es": "Días juntos"
+      },
+      "rule": {
+        "bondDays": [
+          7,
+          30,
+          100,
+          200,
+          365,
+          520,
+          730,
+          1000
+        ]
+      },
+      "stage": true
+    }
+  ]
+}

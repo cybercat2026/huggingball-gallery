@@ -1,0 +1,10 @@
+{
+  "slots": {
+    "lang": "en",
+    "name": "Lin",
+    "message": "You shipped three big things this year and still remembered to water the plants. Rest well, the lights are on for you.",
+    "from": "Momo",
+    "year": 2026
+  },
+  "preview": { "wait": 2500, "click": ["#open"], "after": 7000 }
+}

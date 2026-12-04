@@ -1,0 +1,76 @@
+{
+  "id": "new-year",
+  "version": "1.0.0",
+  "sdk": 1,
+  "surface": "stage",
+  "title": "New Year Countdown",
+  "about": "A black-and-lime split-flap board counts down to midnight with real mechanical ticks; at zero every flap cascades into the new year, paper confetti fires and a boarding pass to the new year prints with your message and the user's resolutions.",
+  "locales": {
+    "zh-CN": {
+      "title": "跨年翻牌倒计时",
+      "about": "黑底荧光绿的机场翻牌屏，带真实的翻页声倒数到零点；归零时整面翻牌像波浪一样翻成新年份，纸屑礼炮齐发，再打印出一张飞往新年的登机牌，写着你的话和用户的新年目标。"
+    },
+    "ja": {
+      "title": "年越しフリップボード",
+      "about": "黒とライムのパタパタ表示板が真夜中まで刻み、ゼロで一斉に新年へ。紙吹雪が舞い、新年行きの搭乗券に言葉と抱負が印字されます。"
+    },
+    "ko": {
+      "title": "새해 플립 보드",
+      "about": "검정과 라임색 플립 보드가 자정까지 째깍째깍 세고, 0이 되면 모든 판이 새해로 넘어가며 종이 꽃가루와 새해행 탑승권이 나옵니다."
+    },
+    "de": {
+      "title": "Silvester-Fallblattanzeige",
+      "about": "Eine schwarz-limettenfarbene Fallblattanzeige tickt bis Mitternacht, dann kippt alles ins neue Jahr, Konfetti fliegt und eine Bordkarte ins neue Jahr wird gedruckt."
+    },
+    "fr": {
+      "title": "Tableau à palettes du Nouvel An",
+      "about": "Un tableau à palettes noir et citron vert compte jusqu'à minuit, puis bascule en cascade vers la nouvelle année, confettis et carte d'embarquement à la clé."
+    },
+    "es": {
+      "title": "Panel de lamas de Año Nuevo",
+      "about": "Un panel de lamas negro y lima cuenta hasta medianoche, luego todo gira en cascada al año nuevo, con confeti y una tarjeta de embarque al nuevo año."
+    }
+  },
+  "occasions": [
+    "new-years-eve",
+    "new-year"
+  ],
+  "art": "noir",
+  "slots": {
+    "lang": {
+      "type": "text",
+      "from": "host",
+      "host": "user.language",
+      "max": 16
+    },
+    "name": {
+      "type": "text",
+      "from": "ai",
+      "max": 24,
+      "about": "What you call the user, as it should appear in the greeting. Leave empty if you do not know."
+    },
+    "message": {
+      "type": "text",
+      "from": "ai",
+      "max": 180,
+      "about": "Your New Year message in their language, printed on their boarding pass: one or two sentences that look back on something real from their year and forward to the next."
+    },
+    "from": {
+      "type": "text",
+      "from": "host",
+      "host": "character.name",
+      "max": 40
+    },
+    "year": {
+      "type": "number",
+      "from": "host",
+      "host": "date.year"
+    },
+    "occasion": {
+      "type": "text",
+      "from": "host",
+      "host": "occasion.id",
+      "max": 48
+    }
+  }
+}

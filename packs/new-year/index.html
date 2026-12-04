@@ -1,0 +1,1245 @@
+<!doctype html>
+<!--
+  New Year: the departure board. A black-and-lime split-flap board with real mechanical flaps and
+  ticks. Before midnight it counts down live; the last ten seconds flip one heavy digit at a time;
+  at zero every flap cascades into the new year, confetti cannons fire from both corners, and a
+  boarding pass to the new year prints out: the user's name, the message, a barcode, and a luggage
+  list where each resolution they pack is stamped on and kept.
+-->
+<html lang="en" data-hb-style="noir">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Happy New Year</title>
+    <style>
+      :root {
+        --lime: #c6f432;
+        --ink: #0b0b0b;
+        --tile: #161616;
+        --tile-2: #1d1d1d;
+        --paper: #f3efe6;
+        --paper-ink: #1a1a1a;
+      }
+      body {
+        background: var(--ink);
+        overflow: hidden;
+      }
+      .scene {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        transition: transform 500ms var(--hb-ease);
+      }
+      /* The housing: a wall-mounted board with a header strip, most flaps resting blank. */
+      .board {
+        display: grid;
+        justify-items: center;
+        gap: clamp(12px, 2vh, 22px);
+        padding: clamp(16px, 2.2vw, 30px) clamp(18px, 2.6vw, 38px) clamp(20px, 2.6vw, 36px);
+        background: #0f0f0f;
+        border: 1px solid #1f1f1f;
+        border-radius: 22px;
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 4%),
+          0 50px 120px -50px #000;
+        transition: transform 1.1s var(--hb-ease);
+      }
+      .board__head {
+        justify-self: stretch;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #1d1d1d;
+        color: var(--hb-text-3);
+        font: 600 12px/1 var(--hb-font-mono);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      .board__head span {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .board__head i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--lime);
+        box-shadow: 0 0 12px var(--lime);
+        animation: blink 1.6s steps(1) infinite;
+      }
+      .board__head time {
+        color: var(--lime);
+        font-variant-numeric: tabular-nums;
+      }
+      body[data-phase="arrived"] .board {
+        transform: translateY(-19vh) scale(0.8);
+      }
+      .row {
+        display: flex;
+        gap: var(--gap, 6px);
+        justify-content: center;
+        flex-wrap: nowrap;
+      }
+      .row--label {
+        --w: clamp(18px, 1.9vw, 30px);
+        --h: calc(var(--w) * 1.42);
+        --gap: 3px;
+      }
+      .row--main {
+        --w: clamp(52px, 8vw, 122px);
+        --h: calc(var(--w) * 1.38);
+        --gap: clamp(6px, 0.8vw, 12px);
+      }
+      .row--greet {
+        --w: clamp(26px, 2.8vw, 46px);
+        --h: calc(var(--w) * 1.42);
+        --gap: 4px;
+      }
+      .lines {
+        display: grid;
+        gap: 8px;
+      }
+
+      /* ── One split flap: static halves show the new top and the old bottom; two leaves fall. ── */
+      .flap {
+        position: relative;
+        width: var(--w);
+        height: var(--h);
+        perspective: calc(var(--h) * 6);
+        font-family: var(--hb-font-mono);
+        font-weight: 700;
+        font-size: calc(var(--h) * 0.72);
+        color: #f4f4f0;
+        border-radius: calc(var(--w) * 0.1);
+        box-shadow:
+          0 1px 0 rgb(255 255 255 / 6%) inset,
+          0 calc(var(--h) * 0.06) calc(var(--h) * 0.16) rgb(0 0 0 / 60%);
+      }
+      .flap[data-blank] {
+        opacity: 0.55;
+      }
+      .flap[data-accent] {
+        color: var(--lime);
+      }
+      .flap > span {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 50%;
+        overflow: hidden;
+        background: var(--tile);
+        backface-visibility: hidden;
+      }
+      .flap > span > b {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 200%;
+        display: grid;
+        place-items: center;
+        line-height: 1;
+        font-weight: inherit;
+      }
+      .flap .top,
+      .flap .front {
+        top: 0;
+        border-radius: inherit;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+        background: var(--tile-2);
+        transform-origin: 50% 100%;
+      }
+      .flap .bottom,
+      .flap .back {
+        bottom: 0;
+        border-radius: inherit;
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+        transform-origin: 50% 0%;
+      }
+      .flap .bottom > b,
+      .flap .back > b {
+        top: -100%;
+      }
+      /* The hinge line and its two little axle pins. */
+      .flap::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(50% - 1px);
+        height: 2px;
+        background: #050505;
+        z-index: 3;
+      }
+      .flap::before {
+        content: "";
+        position: absolute;
+        left: -2px;
+        right: -2px;
+        top: calc(50% - 3px);
+        height: 6px;
+        z-index: 4;
+        border-left: 3px solid #2a2a2a;
+        border-right: 3px solid #2a2a2a;
+        border-radius: 2px;
+      }
+      .flap .front {
+        z-index: 2;
+        transform: rotateX(0deg);
+      }
+      .flap .back {
+        z-index: 2;
+        transform: rotateX(90deg);
+      }
+      .flap[data-flipping] .front {
+        animation: fall-top var(--speed, 90ms) ease-in forwards;
+      }
+      .flap[data-flipping] .back {
+        animation: fall-bottom var(--speed, 90ms) ease-out var(--speed, 90ms) forwards;
+      }
+      @keyframes fall-top {
+        to {
+          transform: rotateX(-90deg);
+          filter: brightness(0.55);
+        }
+      }
+      @keyframes fall-bottom {
+        from {
+          filter: brightness(1.6);
+        }
+        to {
+          transform: rotateX(0deg);
+          filter: brightness(1);
+        }
+      }
+
+      .controls {
+        position: fixed;
+        left: 50%;
+        bottom: clamp(36px, 9vh, 96px);
+        transform: translateX(-50%);
+        display: grid;
+        justify-items: center;
+        gap: 14px;
+        transition: opacity 600ms var(--hb-ease);
+      }
+      .controls[hidden] {
+        display: grid;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .controls .hb-btn--primary {
+        box-shadow: 0 0 0 1px rgb(198 244 50 / 50%), 0 0 48px -8px rgb(198 244 50 / 55%);
+      }
+      .corner {
+        position: fixed;
+        top: clamp(18px, 3vh, 32px);
+        left: clamp(18px, 3vw, 36px);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--hb-text-3);
+        font: 600 12px/1 var(--hb-font-mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .corner i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--lime);
+        box-shadow: 0 0 12px var(--lime);
+        animation: blink 1.6s steps(1) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0.2;
+        }
+      }
+      body[data-phase="final"] .scene {
+        animation: thump 1s var(--hb-ease) infinite;
+      }
+      @keyframes thump {
+        0% {
+          transform: scale(1.012);
+        }
+        30%,
+        100% {
+          transform: scale(1);
+        }
+      }
+      .flash {
+        position: fixed;
+        inset: 0;
+        background: var(--lime);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 5;
+      }
+
+      /* ── The boarding pass ─────────────────────────────────────────────────────────── */
+      .pass {
+        position: fixed;
+        left: 50%;
+        bottom: clamp(20px, 5vh, 56px);
+        z-index: 3;
+        width: min(780px, 94vw);
+        display: grid;
+        grid-template-columns: 1fr auto;
+        color: var(--paper-ink);
+        background: var(--paper);
+        border-radius: 18px;
+        box-shadow: 0 40px 80px -30px rgb(0 0 0 / 90%), 0 0 0 1px rgb(255 255 255 / 8%);
+        transform: translate(-50%, 130%) rotate(-1.5deg);
+        transition: transform 1.1s var(--hb-spring);
+      }
+      body[data-phase="arrived"] .pass {
+        transform: translate(-50%, 0) rotate(-1.5deg);
+        transition-delay: 1.2s;
+      }
+      .pass__main {
+        padding: 22px 26px 20px;
+        display: grid;
+        gap: 14px;
+        min-width: 0;
+      }
+      .pass__stub {
+        position: relative;
+        width: 190px;
+        padding: 22px 22px 20px;
+        border-left: 2px dashed rgb(0 0 0 / 22%);
+        display: grid;
+        align-content: space-between;
+        gap: 12px;
+      }
+      /* Punched notches where the stub tears off. */
+      .pass__stub::before,
+      .pass__stub::after {
+        content: "";
+        position: absolute;
+        left: -13px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--ink);
+      }
+      .pass__stub::before {
+        top: -12px;
+      }
+      .pass__stub::after {
+        bottom: -12px;
+      }
+      .pass__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font: 700 11px/1 var(--hb-font-mono);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      .pass__head .mark {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .pass__head .mark i {
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        background: var(--paper-ink);
+        box-shadow: inset 0 0 0 4px var(--lime);
+      }
+      .route {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 16px;
+      }
+      .route strong {
+        font: 800 clamp(34px, 4.4vw, 54px) / 1 var(--hb-font-display);
+        letter-spacing: -0.02em;
+      }
+      .route .path {
+        position: relative;
+        height: 2px;
+        background: repeating-linear-gradient(90deg, var(--paper-ink) 0 6px, transparent 6px 12px);
+      }
+      .route .path svg {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 26px;
+        height: 26px;
+        transform: translate(-50%, -50%);
+        background: var(--paper);
+        padding: 2px;
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px 16px;
+      }
+      .field small {
+        display: block;
+        font: 600 10px/1.2 var(--hb-font-mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: rgb(0 0 0 / 50%);
+      }
+      .field span {
+        display: -webkit-box;
+        margin-top: 4px;
+        font: 700 15px/1.25 var(--hb-font-sans);
+        overflow: hidden;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+      }
+      .note {
+        min-height: 2.8em;
+        font: 500 15px/1.5 var(--hb-font-sans);
+        color: #2b2b2b;
+      }
+      .note::after {
+        content: "▍";
+        color: #7da01a;
+        animation: blink 1s steps(1) infinite;
+      }
+      .note[data-done]::after {
+        display: none;
+      }
+      .issued {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        font: 600 10px/1 var(--hb-font-mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: rgb(0 0 0 / 50%);
+      }
+      .issued .hb-signature {
+        color: var(--paper-ink);
+        font-size: 22px;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+      .luggage {
+        display: grid;
+        gap: 6px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font: 600 12.5px/1.3 var(--hb-font-sans);
+      }
+      .luggage li {
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+        animation: stamp 420ms var(--hb-spring) both;
+      }
+      .luggage li::before {
+        content: "✓";
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+        background: var(--paper-ink);
+        color: var(--lime);
+        font-size: 11px;
+      }
+      @keyframes stamp {
+        from {
+          transform: scale(1.6) rotate(-6deg);
+          opacity: 0;
+        }
+      }
+      .pack {
+        display: flex;
+        gap: 6px;
+      }
+      .pack input {
+        min-width: 0;
+        flex: 1;
+        border: 0;
+        border-bottom: 1.5px solid rgb(0 0 0 / 30%);
+        background: transparent;
+        color: var(--paper-ink);
+        font: 600 13px/1.6 var(--hb-font-sans);
+        outline: none;
+      }
+      .pack input:focus {
+        border-bottom-color: var(--paper-ink);
+      }
+      .pack button {
+        flex: none;
+        width: 28px;
+        height: 28px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--paper-ink);
+        color: var(--lime);
+        font: 700 16px/1 var(--hb-font-sans);
+        cursor: pointer;
+        transition: transform 160ms var(--hb-ease);
+      }
+      .pack button:hover {
+        transform: scale(1.08);
+      }
+      .pack button:disabled {
+        opacity: 0.35;
+        cursor: default;
+        transform: none;
+      }
+      .barcode {
+        width: 100%;
+        height: 42px;
+      }
+      .replay {
+        position: fixed;
+        right: clamp(18px, 3vw, 36px);
+        top: clamp(14px, 3vh, 28px);
+        z-index: 4;
+        opacity: 0;
+        transition: opacity 600ms var(--hb-ease) 3s;
+      }
+      body[data-phase="arrived"] .replay {
+        opacity: 1;
+      }
+      #confetti {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 4;
+      }
+      @media (max-width: 820px) {
+        .pass {
+          grid-template-columns: 1fr;
+        }
+        .pass__stub {
+          display: none;
+        }
+        .fields {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        body[data-phase="arrived"] .board {
+          transform: translateY(-26vh) scale(0.62);
+        }
+      }
+    </style>
+  </head>
+  <body class="hb-page" data-phase="idle">
+    <main class="scene" id="scene">
+      <div class="board" aria-live="polite">
+        <div class="board__head"><span><i></i><span id="corner"></span></span><time id="now"></time></div>
+        <div class="row row--label" id="label"></div>
+        <div class="row row--main" id="main"></div>
+        <div class="lines" id="greet"></div>
+      </div>
+    </main>
+    <div class="controls" id="controls">
+      <button class="hb-btn hb-btn--primary hb-btn--lg" id="open" type="button"></button>
+      <button class="hb-btn hb-btn--ghost" id="jump" type="button" hidden></button>
+    </div>
+    <div class="flash" id="flash"></div>
+    <canvas id="confetti" aria-hidden="true"></canvas>
+
+    <article class="pass" id="pass" aria-label="">
+      <div class="pass__main">
+        <div class="pass__head">
+          <span class="mark"><i></i><span id="airline"></span></span>
+          <span id="passKind"></span>
+        </div>
+        <div class="route">
+          <strong id="fromYear"></strong>
+          <span class="path">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
+            </svg>
+          </span>
+          <strong id="toYear"></strong>
+        </div>
+        <div class="fields">
+          <div class="field"><small id="lPassenger"></small><span id="vPassenger"></span></div>
+          <div class="field"><small id="lDeparts"></small><span id="vDeparts"></span></div>
+          <div class="field"><small id="lGate"></small><span id="vGate"></span></div>
+          <div class="field"><small id="lSeat"></small><span id="vSeat"></span></div>
+        </div>
+        <p class="note" id="note"></p>
+        <div class="issued"><span id="lIssued"></span><span class="hb-signature" id="from"></span></div>
+      </div>
+      <aside class="pass__stub">
+        <div>
+          <div class="field"><small id="lLuggage"></small></div>
+          <ul class="luggage" id="luggage"></ul>
+        </div>
+        <div class="pack">
+          <input id="packText" maxlength="40" autocomplete="off" />
+          <button id="packSend" type="button" disabled>+</button>
+        </div>
+        <svg class="barcode" id="barcode" viewBox="0 0 150 42" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </aside>
+    </article>
+    <button class="hb-btn hb-btn--ghost hb-btn--icon replay" id="replay" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 3-6.7" />
+        <path d="M3 4v5h5" />
+      </svg>
+    </button>
+
+    <script>
+      const PIECE = hb.piece({
+        lang: "en",
+        name: "",
+        message: "",
+        from: "",
+        year: new Date().getFullYear(),
+        occasion: "new-years-eve",
+      });
+      // On New Year's Eve the next year is the one arriving; on New Year's Day it has arrived.
+      const NEW_YEAR = PIECE.occasion === "new-year" ? PIECE.year : PIECE.year + 1;
+      const OLD_YEAR = NEW_YEAR - 1;
+      const MIDNIGHT = new Date(NEW_YEAR, 0, 1, 0, 0, 0).getTime();
+      const arrived = () => Date.now() >= MIDNIGHT;
+      const COPY = hb.local({
+        en: {
+          corner: "Departures",
+          idle: (y) => `GOODBYE ${y}`,
+          until: (y) => `NOW BOARDING ${y}`,
+          ready: "FINAL CALL",
+          hello: (y) => `WELCOME TO ${y}`,
+          greet: (name) => (name ? `HAPPY NEW YEAR ${name}` : "HAPPY NEW YEAR"),
+          open: "Count down with me",
+          celebrate: "Board the new year",
+          jump: "Play the last ten seconds",
+          airline: "HuggingBall Air",
+          kind: "Boarding pass",
+          passenger: "Passenger",
+          departs: "Departs",
+          departsAt: (y) => `00:00 · Jan 1 ${y}`,
+          gate: "Gate",
+          gateValue: "Midnight",
+          seat: "Seat",
+          seatValue: "Window, facing east",
+          guest: "You",
+          message: "Everything you carried this year counts. The next one gets to be lighter.",
+          issued: "Issued by",
+          luggage: "Luggage",
+          pack: "Pack a resolution",
+          packed: "Packed for the new year",
+          replay: "Play it again",
+        },
+        "zh-CN": {
+          corner: "出发",
+          idle: (y) => `再见 ${y}`,
+          until: (y) => `飞往 ${y} 登机中`,
+          ready: "最后登机",
+          hello: (y) => `欢迎来到 ${y}`,
+          greet: (name) => (name ? `新年快乐 ${name}` : "新年快乐"),
+          open: "陪我一起倒数",
+          celebrate: "登上新的一年",
+          jump: "预演最后十秒",
+          airline: "HuggingBall 航空",
+          kind: "登机牌",
+          passenger: "乘客",
+          departs: "起飞",
+          departsAt: () => "1 月 1 日 00:00",
+          gate: "登机口",
+          gateValue: "零点",
+          seat: "座位",
+          seatValue: "靠窗，朝东",
+          guest: "你",
+          message: "这一年你扛下的每一件事都算数。下一年，可以轻一点。",
+          issued: "签发人",
+          luggage: "行李",
+          pack: "打包一个新年目标",
+          packed: "已打包进新的一年",
+          replay: "再来一次",
+        },
+        ja: {
+          corner: "出発",
+          idle: (y) => `さよなら ${y}`,
+          until: (y) => `${y} 行き 搭乗中`,
+          ready: "最終案内",
+          hello: (y) => `ようこそ ${y}`,
+          greet: (name) => (name ? `あけましておめでとう ${name}` : "あけましておめでとう"),
+          open: "一緒にカウントダウン",
+          celebrate: "新しい年に搭乗",
+          jump: "最後の十秒を予行演習",
+          airline: "HuggingBall 航空",
+          kind: "搭乗券",
+          passenger: "搭乗者",
+          departs: "出発",
+          departsAt: () => "1月1日 00:00",
+          gate: "ゲート",
+          gateValue: "真夜中",
+          seat: "座席",
+          seatValue: "窓側、東向き",
+          guest: "あなた",
+          message: "今年背負ったものは全部意味がある。来年はもっと軽くていい。",
+          issued: "発行",
+          luggage: "手荷物",
+          pack: "抱負を詰める",
+          packed: "新しい年に詰めました",
+          replay: "もう一度",
+        },
+        ko: {
+          corner: "출발",
+          idle: (y) => `안녕 ${y}`,
+          until: (y) => `${y}행 탑승 중`,
+          ready: "최종 탑승",
+          hello: (y) => `${y}에 오신 걸 환영해요`,
+          greet: (name) => (name ? `새해 복 많이 받아 ${name}` : "새해 복 많이 받아"),
+          open: "같이 카운트다운",
+          celebrate: "새해에 탑승하기",
+          jump: "마지막 10초 미리 보기",
+          airline: "HuggingBall 항공",
+          kind: "탑승권",
+          passenger: "승객",
+          departs: "출발",
+          departsAt: () => "1월 1일 00:00",
+          gate: "게이트",
+          gateValue: "자정",
+          seat: "좌석",
+          seatValue: "창가, 동쪽",
+          guest: "당신",
+          message: "올해 짊어진 모든 건 의미가 있어. 내년은 더 가벼워도 돼.",
+          issued: "발행",
+          luggage: "수하물",
+          pack: "새해 목표 챙기기",
+          packed: "새해에 챙겼어요",
+          replay: "다시 보기",
+        },
+        de: {
+          corner: "Abflug",
+          idle: (y) => `TSCHUESS ${y}`,
+          until: (y) => `BOARDING ${y}`,
+          ready: "LETZTER AUFRUF",
+          hello: (y) => `WILLKOMMEN ${y}`,
+          greet: (name) => (name ? `FROHES NEUES ${name}` : "FROHES NEUES JAHR"),
+          open: "Zähl mit mir runter",
+          celebrate: "Ins neue Jahr einsteigen",
+          jump: "Die letzten zehn Sekunden proben",
+          airline: "HuggingBall Air",
+          kind: "Bordkarte",
+          passenger: "Passagier",
+          departs: "Abflug",
+          departsAt: (y) => `00:00 · 1. Jan ${y}`,
+          gate: "Gate",
+          gateValue: "Mitternacht",
+          seat: "Sitz",
+          seatValue: "Fenster, Richtung Osten",
+          guest: "Du",
+          message: "Alles, was du dieses Jahr getragen hast, zählt. Das nächste darf leichter sein.",
+          issued: "Ausgestellt von",
+          luggage: "Gepäck",
+          pack: "Vorsatz einpacken",
+          packed: "Fürs neue Jahr eingepackt",
+          replay: "Noch einmal",
+        },
+        fr: {
+          corner: "Départs",
+          idle: (y) => `AU REVOIR ${y}`,
+          until: (y) => `EMBARQUEMENT ${y}`,
+          ready: "DERNIER APPEL",
+          hello: (y) => `BIENVENUE EN ${y}`,
+          greet: (name) => (name ? `BONNE ANNEE ${name}` : "BONNE ANNEE"),
+          open: "Compte avec moi",
+          celebrate: "Embarquer pour la nouvelle année",
+          jump: "Répéter les dix dernières secondes",
+          airline: "HuggingBall Air",
+          kind: "Carte d'embarquement",
+          passenger: "Passager",
+          departs: "Départ",
+          departsAt: (y) => `00:00 · 1er janv. ${y}`,
+          gate: "Porte",
+          gateValue: "Minuit",
+          seat: "Siège",
+          seatValue: "Hublot, côté est",
+          guest: "Toi",
+          message: "Tout ce que tu as porté cette année compte. La prochaine a le droit d'être plus légère.",
+          issued: "Émis par",
+          luggage: "Bagages",
+          pack: "Emporter une résolution",
+          packed: "Emportée pour la nouvelle année",
+          replay: "Rejouer",
+        },
+        es: {
+          corner: "Salidas",
+          idle: (y) => `ADIOS ${y}`,
+          until: (y) => `EMBARCANDO ${y}`,
+          ready: "ULTIMA LLAMADA",
+          hello: (y) => `BIENVENIDO A ${y}`,
+          greet: (name) => (name ? `FELIZ AÑO ${name}` : "FELIZ AÑO NUEVO"),
+          open: "Cuenta conmigo",
+          celebrate: "Embarcar al año nuevo",
+          jump: "Ensayar los últimos diez segundos",
+          airline: "HuggingBall Air",
+          kind: "Tarjeta de embarque",
+          passenger: "Pasajero",
+          departs: "Salida",
+          departsAt: (y) => `00:00 · 1 ene ${y}`,
+          gate: "Puerta",
+          gateValue: "Medianoche",
+          seat: "Asiento",
+          seatValue: "Ventana, hacia el este",
+          guest: "Tú",
+          message: "Todo lo que cargaste este año cuenta. El próximo puede ser más ligero.",
+          issued: "Emitido por",
+          luggage: "Equipaje",
+          pack: "Empacar un propósito",
+          packed: "Empacado para el año nuevo",
+          replay: "Repetir",
+        },
+      });
+      document.documentElement.lang = PIECE.lang;
+      document.title = COPY.greet(PIECE.name);
+      const text = {
+        corner: COPY.corner,
+        open: arrived() ? COPY.celebrate : COPY.open,
+        jump: COPY.jump,
+        airline: COPY.airline,
+        passKind: COPY.kind,
+        fromYear: String(OLD_YEAR),
+        toYear: String(NEW_YEAR),
+        lPassenger: COPY.passenger,
+        vPassenger: PIECE.name || COPY.guest,
+        lDeparts: COPY.departs,
+        vDeparts: COPY.departsAt(NEW_YEAR),
+        lGate: COPY.gate,
+        vGate: COPY.gateValue,
+        lSeat: COPY.seat,
+        vSeat: COPY.seatValue,
+        lIssued: COPY.issued,
+        from: PIECE.from || "HuggingBall",
+        lLuggage: COPY.luggage,
+      };
+      for (const [id, value] of Object.entries(text)) document.getElementById(id).textContent = value;
+      document.getElementById("pass").setAttribute("aria-label", COPY.kind);
+      document.getElementById("packText").placeholder = COPY.pack;
+      document.getElementById("replay").dataset.tip = COPY.replay;
+      document.getElementById("replay").setAttribute("aria-label", COPY.replay);
+
+      let saved = { boarded: false, luggage: [] };
+      const KEY = `new-year-${NEW_YEAR}`;
+      window.pieceState = new Promise((resolve) => {
+        hb.ready(async () => {
+          saved = { ...saved, ...(await hb.store.get(KEY, saved)) };
+          resolve(saved);
+        });
+      });
+      const persist = () => hb.store.set(KEY, saved);
+    </script>
+
+    <script type="module">
+      const state = await window.pieceState;
+      const reduced = hb.reduced();
+      const body = document.body;
+
+      // ── Sound: a real split-flap tick, synthesized (filtered noise and a low knock) ─────
+      let audio = null;
+      const wake = () => {
+        try {
+          audio ??= new AudioContext();
+          if (audio.state === "suspended") audio.resume();
+        } catch {
+          audio = null;
+        }
+      };
+      let lastTick = 0;
+      const tick = (weight = 1) => {
+        if (!audio || audio.state !== "running") return;
+        const now = audio.currentTime;
+        if (now - lastTick < 0.012) return;
+        lastTick = now;
+        const length = Math.floor(audio.sampleRate * 0.03);
+        const buffer = audio.createBuffer(1, length, audio.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i += 1) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 6);
+        const noise = audio.createBufferSource();
+        noise.buffer = buffer;
+        const filter = audio.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 2400 + Math.random() * 1200;
+        filter.Q.value = 1.4;
+        const gain = audio.createGain();
+        gain.gain.value = 0.05 * weight;
+        noise.connect(filter).connect(gain).connect(audio.destination);
+        noise.start(now);
+        if (weight > 1) {
+          const knock = audio.createOscillator();
+          const knockGain = audio.createGain();
+          knock.frequency.setValueAtTime(140, now);
+          knock.frequency.exponentialRampToValueAtTime(50, now + 0.18);
+          knockGain.gain.setValueAtTime(0.18, now);
+          knockGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          knock.connect(knockGain).connect(audio.destination);
+          knock.start(now);
+          knock.stop(now + 0.22);
+        }
+      };
+
+      // ── Flaps ───────────────────────────────────────────────────────────────────────
+      const LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+      const isWide = (char) => /[ᄀ-ᇿ぀-ヿ㐀-鿿가-힯]/.test(char);
+      class Flap {
+        constructor(row) {
+          this.el = document.createElement("div");
+          this.el.className = "flap";
+          this.el.innerHTML = '<span class="top"><b></b></span><span class="bottom"><b></b></span><span class="front"><b></b></span><span class="back"><b></b></span>';
+          [this.top, this.bottom, this.front, this.back] = [...this.el.children].map((part) => part.firstChild);
+          this.char = " ";
+          this.paint(" ", " ");
+          this.el.setAttribute("data-blank", "");
+          this.queue = Promise.resolve();
+          row.append(this.el);
+        }
+        paint(next, previous) {
+          this.top.textContent = next;
+          this.back.textContent = next;
+          this.bottom.textContent = previous;
+          this.front.textContent = previous;
+        }
+        flipTo(next, speed, weight) {
+          return new Promise((done) => {
+            if (next === this.char) return done();
+            const previous = this.char;
+            this.char = next;
+            this.el.toggleAttribute("data-blank", next === " ");
+            if (reduced) {
+              this.paint(next, next);
+              return done();
+            }
+            this.paint(next, previous);
+            this.el.style.setProperty("--speed", `${speed}ms`);
+            this.el.removeAttribute("data-flipping");
+            void this.el.offsetWidth;
+            this.el.setAttribute("data-flipping", "");
+            tick(weight);
+            setTimeout(() => {
+              // Both leaves fold back home carrying the new letter, or the old one would reappear.
+              this.paint(next, next);
+              this.el.removeAttribute("data-flipping");
+              done();
+            }, speed * 2 + 10);
+          });
+        }
+        // Like a real board, a letter riffles through a few others before it lands.
+        set(target, { riffle = 3, speed = 70, weight = 1, delay = 0 } = {}) {
+          this.queue = this.queue.then(async () => {
+            if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+            if (target === this.char) return;
+            const steps = reduced || target === " " ? 0 : riffle;
+            for (let i = 0; i < steps; i += 1) {
+              const pool = isWide(target) ? "一二三四五六七八九十年月日" : LATIN;
+              await this.flipTo(pool[Math.floor(Math.random() * pool.length)], speed * 0.6, 0.6);
+            }
+            await this.flipTo(target, speed, weight);
+          });
+          return this.queue;
+        }
+      }
+      class Row {
+        constructor(el) {
+          this.el = el;
+          this.flaps = [];
+        }
+        show(value, options = {}) {
+          const chars = [...value];
+          while (this.flaps.length < chars.length) this.flaps.push(new Flap(this.el));
+          while (this.flaps.length > chars.length) this.flaps.pop().el.remove();
+          return Promise.all(
+            this.flaps.map((flap, i) => {
+              flap.el.toggleAttribute("data-accent", Boolean(options.accent?.(chars[i], i)));
+              return flap.set(chars[i], { ...options, delay: (options.wave ?? 0) * i });
+            }),
+          );
+        }
+      }
+      const label = new Row(document.getElementById("label"));
+      const main = new Row(document.getElementById("main"));
+      const greetLines = document.getElementById("greet");
+      const upper = (value) => value.toLocaleUpperCase(PIECE.lang);
+      // Every row keeps a fixed number of flaps; the words sit centred among blank ones.
+      const WIDTH = { label: 20, main: 8, greet: innerWidth < 820 ? 10 : 16 };
+      const centre = (value, width) => {
+        const chars = [...value].slice(0, width);
+        const left = Math.floor((width - chars.length) / 2);
+        return " ".repeat(left) + chars.join("") + " ".repeat(width - chars.length - left);
+      };
+      const digitsAccent = (char) => char === ":";
+      const lbl = (value) => centre(upper(value), WIDTH.label);
+      const big = (value) => centre(String(value), WIDTH.main);
+
+      // Long greetings break across board lines at word boundaries.
+      const lines = (value, width) => {
+        const out = [];
+        let line = "";
+        for (const word of value.split(" ")) {
+          const next = line ? `${line} ${word}` : word;
+          if ([...next].length > width && line) {
+            out.push(line);
+            line = word;
+          } else line = next;
+        }
+        if (line) out.push(line);
+        return out;
+      };
+      const greet = async (value) => {
+        greetLines.replaceChildren();
+        const rows = lines(upper(value), WIDTH.greet).map((line) => {
+          const element = document.createElement("div");
+          element.className = "row row--greet";
+          greetLines.append(element);
+          return [new Row(element), centre(line, WIDTH.greet)];
+        });
+        for (const [row, line] of rows) await row.show(line, { wave: 45, riffle: 4, speed: 55 });
+      };
+
+      // ── Confetti: paper rectangles with tumble, drag and a little flutter ──────────────
+      const canvas = document.getElementById("confetti");
+      const context = canvas.getContext("2d");
+      const pieces = [];
+      const COLORS = ["#c6f432", "#f3efe6", "#ff5d8f", "#5ad1ff", "#ffd166"];
+      const fitCanvas = () => {
+        const ratio = Math.min(devicePixelRatio, 2);
+        canvas.width = innerWidth * ratio;
+        canvas.height = innerHeight * ratio;
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      };
+      addEventListener("resize", fitCanvas);
+      fitCanvas();
+      const cannon = (x, y, angle, count = 140, power = 1) => {
+        if (reduced) return;
+        for (let i = 0; i < count; i += 1) {
+          const spread = angle + (Math.random() - 0.5) * 0.7;
+          const speed = (9 + Math.random() * 13) * power;
+          pieces.push({
+            x,
+            y,
+            vx: Math.cos(spread) * speed,
+            vy: Math.sin(spread) * speed,
+            w: 6 + Math.random() * 8,
+            h: 10 + Math.random() * 10,
+            spin: Math.random() * Math.PI,
+            spinSpeed: (Math.random() - 0.5) * 0.4,
+            flutter: Math.random() * Math.PI * 2,
+            color: COLORS[Math.floor(Math.random() * COLORS.length)],
+            life: 1,
+          });
+        }
+      };
+      const salvo = () => {
+        cannon(-10, innerHeight + 10, -Math.PI / 3.2, 180);
+        cannon(innerWidth + 10, innerHeight + 10, -Math.PI + Math.PI / 3.2, 180);
+      };
+      const draw = () => {
+        requestAnimationFrame(draw);
+        if (document.documentElement.dataset.visible === "false") return;
+        context.clearRect(0, 0, innerWidth, innerHeight);
+        for (let i = pieces.length - 1; i >= 0; i -= 1) {
+          const p = pieces[i];
+          p.vx *= 0.985;
+          p.vy = p.vy * 0.985 + 0.32;
+          p.flutter += 0.12;
+          p.x += p.vx + Math.sin(p.flutter) * 0.8;
+          p.y += p.vy;
+          p.spin += p.spinSpeed;
+          if (p.y > innerHeight + 40) {
+            pieces.splice(i, 1);
+            continue;
+          }
+          context.save();
+          context.translate(p.x, p.y);
+          context.rotate(p.spin);
+          context.scale(1, Math.cos(p.flutter));
+          context.fillStyle = p.color;
+          context.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          context.restore();
+        }
+      };
+      draw();
+
+      // ── Phases ──────────────────────────────────────────────────────────────────────
+      const controls = document.getElementById("controls");
+      const jump = document.getElementById("jump");
+      const pad = (value) => String(value).padStart(2, "0");
+      let phase = "idle";
+      let countdown = null;
+      const setPhase = (next) => {
+        phase = next;
+        body.dataset.phase = next;
+      };
+
+      const clockText = () => {
+        const seconds = Math.max(0, Math.ceil((MIDNIGHT - Date.now()) / 1000));
+        return { seconds, text: `${pad(Math.floor(seconds / 3600))}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}` };
+      };
+      const startCounting = () => {
+        setPhase("counting");
+        label.show(lbl(COPY.until(NEW_YEAR)), { wave: 30 });
+        jump.hidden = false;
+        const update = () => {
+          const { seconds, text } = clockText();
+          if (seconds <= 10) {
+            clearInterval(countdown);
+            finalTen(seconds);
+            return;
+          }
+          main.show(big(text), { riffle: 0, speed: 80, accent: digitsAccent });
+        };
+        update();
+        countdown = setInterval(update, 1000);
+      };
+
+      const finalTen = (from) => {
+        clearInterval(countdown);
+        setPhase("final");
+        controls.hidden = true;
+        label.show(lbl(COPY.ready), { wave: 30 });
+        let left = from;
+        const step = () => {
+          if (left <= 0) {
+            arrive();
+            return;
+          }
+          main.show(big(left), { riffle: 0, speed: 120, weight: 2 });
+          left -= 1;
+          setTimeout(step, 1000);
+        };
+        step();
+      };
+
+      const arrive = async (instant = false) => {
+        clearInterval(countdown);
+        setPhase("arrived");
+        controls.hidden = true;
+        if (instant || reduced) {
+          label.show(lbl(COPY.hello(NEW_YEAR)), { riffle: 0 });
+          main.show(big(NEW_YEAR), { riffle: 0, accent: () => true });
+          greet(COPY.greet(PIECE.name));
+          note.textContent = message;
+          note.setAttribute("data-done", "");
+          return;
+        }
+        // The flash, the cannons, then every flap cascades into the new year.
+        const flash = document.getElementById("flash");
+        flash.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: 900, easing: "ease-out" });
+        salvo();
+        setTimeout(salvo, 700);
+        hb.chime("fanfare");
+        label.show(lbl(COPY.hello(NEW_YEAR)), { wave: 40, riffle: 5 });
+        await main.show(big(NEW_YEAR), { wave: 120, riffle: 8, speed: 60, weight: 1.5, accent: () => true });
+        greet(COPY.greet(PIECE.name));
+        setTimeout(async () => {
+          await hb.typewrite(note, message, { speed: 38 });
+          note.setAttribute("data-done", "");
+        }, 1800);
+        if (!state.boarded) {
+          state.boarded = true;
+          persist();
+          hb.say(`${PIECE.name || "The user"} boarded ${NEW_YEAR} with you`);
+        }
+      };
+
+      const note = document.getElementById("note");
+      const message = PIECE.message || COPY.message;
+
+      document.getElementById("open").addEventListener("click", () => {
+        wake();
+        hb.chime("magic");
+        if (arrived()) arrive();
+        else startCounting();
+        if (arrived()) controls.hidden = true;
+        document.getElementById("open").hidden = true;
+      });
+      jump.addEventListener("click", () => {
+        wake();
+        finalTen(10);
+      });
+      document.getElementById("replay").addEventListener("click", () => {
+        wake();
+        note.textContent = "";
+        note.removeAttribute("data-done");
+        greetLines.replaceChildren();
+        setPhase("final");
+        main.show(big(OLD_YEAR), { riffle: 2 });
+        setTimeout(() => finalTen(3), 900);
+      });
+      // Every click after midnight pops a little confetti right there.
+      addEventListener("pointerdown", (event) => {
+        if (phase !== "arrived" || event.target.closest("button, input, .pass")) return;
+        cannon(event.clientX, event.clientY, -Math.PI / 2, 46, 0.55);
+        hb.chime("tap", 0.08);
+      });
+
+      // ── Luggage: resolutions stamped onto the stub ──────────────────────────────────
+      const luggage = document.getElementById("luggage");
+      const packText = document.getElementById("packText");
+      const packSend = document.getElementById("packSend");
+      const renderLuggage = () => {
+        luggage.replaceChildren(
+          ...state.luggage.slice(-4).map((item) => {
+            const row = document.createElement("li");
+            row.textContent = item.text;
+            return row;
+          }),
+        );
+      };
+      renderLuggage();
+      packText.addEventListener("input", () => (packSend.disabled = !packText.value.trim()));
+      const pack = () => {
+        const value = packText.value.trim();
+        if (!value) return;
+        state.luggage.push({ text: value, at: Date.now() });
+        persist();
+        packText.value = "";
+        packSend.disabled = true;
+        renderLuggage();
+        hb.chime("success");
+        hb.toast(COPY.packed);
+        hb.say(`${PIECE.name || "The user"} packed a resolution for ${NEW_YEAR}: "${value}"`);
+      };
+      packSend.addEventListener("click", pack);
+      packText.addEventListener("keydown", (event) => event.key === "Enter" && pack());
+
+      // A barcode that is the same every time for the same name and year.
+      let seed = [...`${PIECE.name}${NEW_YEAR}`].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) >>> 0, 7);
+      const random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+      let x = 0;
+      let bars = "";
+      while (x < 150) {
+        const w = 1 + Math.floor(random() * 3.4);
+        if (random() > 0.35) bars += `<rect x="${x}" y="0" width="${w}" height="42" fill="#1a1a1a"/>`;
+        x += w + 1;
+      }
+      document.getElementById("barcode").innerHTML = bars;
+
+      const now = document.getElementById("now");
+      const showNow = () => {
+        const date = new Date();
+        now.textContent = `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+      };
+      showNow();
+      setInterval(showNow, 1000);
+
+      // ── Opening state ───────────────────────────────────────────────────────────────
+      if (state.boarded && arrived()) {
+        document.getElementById("open").hidden = true;
+        controls.hidden = true;
+        arrive(true);
+      } else {
+        label.show(lbl(COPY.idle(OLD_YEAR)), { wave: 40, riffle: 3 });
+        main.show(big(OLD_YEAR), { wave: 90, riffle: 6 });
+      }
+    </script>
+  </body>
+</html>

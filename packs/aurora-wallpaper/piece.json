@@ -1,0 +1,22 @@
+{
+  "id": "aurora-wallpaper",
+  "version": "1.0.0",
+  "sdk": 1,
+  "surface": "wallpaper",
+  "title": "Winter Aurora",
+  "about": "A living wallpaper: green and violet aurora curtains ripple over snowy ridges and a frozen lake, with slow snowfall; calm enough to sit behind windows all day.",
+  "locales": {
+    "zh-CN": { "title": "冬夜极光", "about": "会动的壁纸：绿紫色极光在雪山和冰湖上缓缓飘动，细雪慢慢落下，安静得可以整天待在窗口后面。" },
+    "ja": { "title": "冬のオーロラ", "about": "雪の稜線と凍った湖の上で緑と紫のオーロラが揺れる動く壁紙。静かで一日中背景にできます。" },
+    "ko": { "title": "겨울 오로라", "about": "눈 덮인 능선과 얼어붙은 호수 위로 초록·보라 오로라가 일렁이는 움직이는 배경화면." },
+    "de": { "title": "Winterpolarlicht", "about": "Ein lebendes Hintergrundbild: Polarlichter wogen über verschneiten Graten und einem gefrorenen See, ruhig genug für den ganzen Tag." },
+    "fr": { "title": "Aurore d'hiver", "about": "Un fond d'écran vivant : des aurores ondulent au-dessus de crêtes enneigées et d'un lac gelé, assez calme pour toute la journée." },
+    "es": { "title": "Aurora de invierno", "about": "Un fondo vivo: auroras verdes y violetas ondulan sobre crestas nevadas y un lago helado, tranquilo para todo el día." }
+  },
+  "occasions": [],
+  "art": "custom",
+  "slots": {
+    "lang": { "type": "text", "from": "host", "host": "user.language", "max": 16 },
+    "line": { "type": "text", "from": "ai", "max": 60, "about": "Optional: a very short line for the user, in their language, written faintly into the lower left corner. Leave empty for a clean wallpaper." }
+  }
+}

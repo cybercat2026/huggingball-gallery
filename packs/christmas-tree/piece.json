@@ -1,0 +1,26 @@
+{
+  "id": "christmas-tree",
+  "version": "1.0.0",
+  "sdk": 1,
+  "surface": "stage",
+  "title": "Christmas Tree",
+  "about": "Snow drifts into a glowing particle tree, a star bursts on top and the user's wishes hang on it as ornaments that stay.",
+  "locales": {
+    "zh-CN": { "title": "圣诞树", "about": "雪花汇成一棵发光的粒子圣诞树，树顶星星绽放，用户许下的愿望会变成挂在树上的装饰，一直留着。" },
+    "ja": { "title": "クリスマスツリー", "about": "舞う雪が光の粒のツリーになり、てっぺんの星がはじけ、願いごとがオーナメントとして残ります。" },
+    "ko": { "title": "크리스마스트리", "about": "눈송이가 빛나는 입자 트리가 되고, 꼭대기 별이 터지며, 소원은 장식이 되어 트리에 남습니다." },
+    "de": { "title": "Weihnachtsbaum", "about": "Schnee wird zu einem leuchtenden Partikelbaum, oben zerplatzt ein Stern, und Wünsche bleiben als Schmuck hängen." },
+    "fr": { "title": "Sapin de Noël", "about": "La neige devient un sapin de particules lumineuses, l'étoile éclate au sommet et les vœux restent accrochés en boules." },
+    "es": { "title": "Árbol de Navidad", "about": "La nieve se vuelve un árbol de partículas brillantes, la estrella estalla en la cima y los deseos quedan como adornos." }
+  },
+  "occasions": ["christmas-eve", "christmas"],
+  "art": "pine",
+  "include": ["shared/stage.js"],
+  "slots": {
+    "lang": { "type": "text", "from": "host", "host": "user.language", "max": 16 },
+    "name": { "type": "text", "from": "ai", "max": 24, "about": "What you call the user, as it should appear in the greeting. Leave empty if you do not know." },
+    "message": { "type": "text", "from": "ai", "max": 160, "about": "Your Christmas message to the user in their language: one or two warm, specific sentences, drawn from what you know about their year." },
+    "from": { "type": "text", "from": "host", "host": "character.name", "max": 40 },
+    "year": { "type": "number", "from": "host", "host": "date.year" }
+  }
+}

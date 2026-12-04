@@ -1,0 +1,790 @@
+<!doctype html>
+<!--
+  Christmas Tree. Three acts: snow drifting in the dark with one warm cue; the snow gathers into a
+  spiral particle tree, garlands wind upward, the star bursts on top with fireworks; then the
+  greeting, a typed message and a signature, while snow keeps falling, the tree sparkles where it
+  is touched, and every wish the user types flies up and stays on the tree as an ornament.
+-->
+<html lang="en" data-hb-style="pine">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Merry Christmas</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script src="stage.js"></script>
+    <style>
+      body {
+        background: #060b09;
+      }
+      #scene {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .layer {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        display: grid;
+        pointer-events: none;
+      }
+      .layer > * {
+        pointer-events: auto;
+      }
+      .intro {
+        place-items: end center;
+        padding-bottom: 15vh;
+        text-align: center;
+        transition:
+          opacity 700ms var(--hb-ease),
+          filter 700ms var(--hb-ease);
+      }
+      .intro .hb-stack {
+        align-items: center;
+        transition:
+          opacity 1.2s var(--hb-ease),
+          transform 1.2s var(--hb-ease);
+      }
+      .intro[data-waiting] .hb-stack {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      .intro[data-gone] {
+        opacity: 0;
+        filter: blur(10px);
+        pointer-events: none;
+      }
+      .open {
+        box-shadow:
+          0 0 0 1px rgb(232 193 112 / 40%),
+          0 0 60px -8px var(--hb-glow),
+          0 18px 40px -16px rgb(0 0 0 / 70%);
+      }
+      /* The words sit on the left third so the tree owns the centre-right. */
+      .payoff {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: center;
+        padding: clamp(24px, 5vw, 80px);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .payoff[data-shown] {
+        opacity: 1;
+      }
+      .payoff[data-shown] > * {
+        pointer-events: auto;
+      }
+      .copy {
+        max-width: min(520px, 40vw);
+        pointer-events: none;
+      }
+      .title {
+        font-size: clamp(40px, 5.6vw, 92px);
+        line-height: 1.04;
+        text-shadow: 0 0 40px rgb(232 193 112 / 30%);
+      }
+      .title .word {
+        display: inline-block;
+        white-space: nowrap;
+      }
+      .title .char {
+        display: inline-block;
+        opacity: 0;
+        filter: blur(14px);
+        transform: translateY(24px) scale(1.1);
+      }
+      .message {
+        min-height: 1.6em;
+        margin-top: 18px;
+        color: var(--hb-text);
+        font-size: clamp(16px, 1.5vw, 20px);
+      }
+      .message::after {
+        content: "";
+        display: inline-block;
+        width: 2px;
+        height: 1em;
+        margin-left: 4px;
+        vertical-align: -0.12em;
+        background: var(--hb-accent);
+        animation: caret 1s steps(1) infinite;
+      }
+      .message[data-done]::after {
+        display: none;
+      }
+      @keyframes caret {
+        50% {
+          opacity: 0;
+        }
+      }
+      .sign {
+        margin-top: 12px;
+        opacity: 0;
+      }
+      .actions {
+        position: fixed;
+        right: clamp(20px, 3vw, 40px);
+        bottom: clamp(20px, 3vw, 40px);
+        z-index: 3;
+        opacity: 0;
+        transform: translateY(12px);
+        transition:
+          opacity 600ms var(--hb-ease),
+          transform 600ms var(--hb-ease);
+      }
+      .payoff[data-shown] .actions {
+        opacity: 1;
+        transform: none;
+        transition-delay: 1.6s;
+      }
+      .hint {
+        position: fixed;
+        left: 50%;
+        top: clamp(20px, 4vh, 40px);
+        z-index: 3;
+        transform: translateX(-50%);
+        opacity: 0;
+        transition: opacity 800ms var(--hb-ease);
+      }
+      .hint[data-shown] {
+        opacity: 0.8;
+      }
+      .wish {
+        position: fixed;
+        left: 50%;
+        bottom: clamp(24px, 6vh, 72px);
+        z-index: 4;
+        width: min(520px, 92vw);
+        transform: translate(-50%, 24px) scale(0.98);
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 360ms var(--hb-ease),
+          transform 420ms var(--hb-spring);
+      }
+      .wish[data-open] {
+        transform: translate(-50%, 0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .wish .hb-input {
+        font-size: 17px;
+      }
+      .wishes {
+        position: fixed;
+        left: clamp(24px, 5vw, 80px);
+        bottom: clamp(20px, 3vw, 40px);
+        z-index: 3;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        max-width: min(520px, 44vw);
+        opacity: 0;
+        transition: opacity 600ms var(--hb-ease) 2s;
+      }
+      .payoff[data-shown] ~ .wishes {
+        opacity: 1;
+      }
+      .wishes .hb-chip {
+        max-width: 220px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .hb-toast-host {
+        bottom: 96px;
+      }
+      @media (max-width: 900px) {
+        .payoff {
+          align-items: start;
+          padding-top: 10vh;
+        }
+        .copy {
+          max-width: 92vw;
+          margin: 0 auto;
+          text-align: center;
+        }
+        .wishes {
+          display: none;
+        }
+      }
+      .fallback {
+        display: none;
+      }
+      body[data-flat] .fallback {
+        display: grid;
+      }
+      body[data-flat] #scene,
+      body[data-flat] .intro,
+      body[data-flat] .payoff {
+        display: none;
+      }
+      .fallback .tree {
+        width: min(220px, 40vw);
+        filter: drop-shadow(0 0 30px rgb(232 193 112 / 35%));
+      }
+    </style>
+  </head>
+  <body class="hb-page">
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <section class="layer intro" id="intro" data-waiting>
+      <div class="hb-stack" style="--gap: 22px">
+        <p class="hb-eyebrow" id="introEyebrow"></p>
+        <button class="hb-btn hb-btn--primary hb-btn--lg open hb-cue" id="open" type="button"></button>
+      </div>
+    </section>
+
+    <section class="layer payoff" id="payoff">
+      <p class="hb-caption hint" id="hint"></p>
+      <div class="copy">
+        <p class="hb-eyebrow" id="eyebrow"></p>
+        <h1 class="hb-display title" id="title" aria-label=""></h1>
+        <p class="hb-lead message" id="message"></p>
+        <span class="hb-signature sign" id="sign"></span>
+      </div>
+      <div class="hb-row actions" style="--gap: 10px">
+        <button class="hb-btn hb-btn--ghost hb-btn--icon" id="replay" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7" />
+            <path d="M3 4v5h5" />
+          </svg>
+        </button>
+        <button class="hb-btn hb-btn--primary" id="wishOpen" type="button"></button>
+      </div>
+    </section>
+    <div class="wishes" id="wishes" aria-live="polite"></div>
+
+    <div class="hb-card hb-card--glass wish" id="wish" role="dialog">
+      <div class="hb-stack" style="--gap: 14px">
+        <p class="hb-heading" id="wishTitle"></p>
+        <div class="hb-row" style="--gap: 10px; flex-wrap: nowrap">
+          <input class="hb-input" id="wishText" maxlength="48" autocomplete="off" />
+          <button class="hb-btn hb-btn--primary" id="wishSend" type="button" disabled></button>
+        </div>
+        <p class="hb-caption" id="wishCaption"></p>
+      </div>
+    </div>
+
+    <section class="layer fallback hb-center" aria-live="polite">
+      <div class="hb-stack hb-center" style="--gap: 18px; text-align: center">
+        <svg class="tree hb-float" viewBox="0 0 120 150" aria-hidden="true">
+          <polygon points="60,8 66,22 81,22 69,31 73,46 60,37 47,46 51,31 39,22 54,22" fill="#e8c170" />
+          <polygon points="60,40 98,96 22,96" fill="#2f7d58" />
+          <polygon points="60,64 110,132 10,132" fill="#25664a" />
+          <rect x="52" y="132" width="16" height="14" rx="2" fill="#8a6a3c" />
+          <circle cx="48" cy="84" r="5" fill="#d2455a" />
+          <circle cx="74" cy="108" r="5" fill="#e8c170" />
+          <circle cx="40" cy="118" r="5" fill="#f4efe6" />
+          <circle cx="84" cy="122" r="5" fill="#d2455a" />
+        </svg>
+        <p class="hb-eyebrow" data-fill="eyebrow"></p>
+        <h1 class="hb-display" data-fill="title"></h1>
+        <p class="hb-lead" data-fill="message" style="max-width: 560px"></p>
+        <span class="hb-signature" data-fill="from"></span>
+      </div>
+    </section>
+
+    <script>
+      // The person and the words come from the host and the companion; these are only fallbacks.
+      const PIECE = hb.piece({
+        lang: "en",
+        name: "",
+        message: "",
+        from: "",
+        year: new Date().getFullYear(),
+      });
+      const COPY = hb.local({
+        en: {
+          eyebrow: (year) => `Christmas ${year}`,
+          open: "Light the tree",
+          title: (name) => (name ? `Merry Christmas, ${name}` : "Merry Christmas"),
+          message: "May this winter be warm and slow, and every light you love stay close.",
+          hint: "Touch the tree to make it sparkle",
+          wish: "Hang a wish",
+          wishTitle: "What do you wish for this year?",
+          placeholder: "One wish, a few words",
+          keep: "Hang it",
+          caption: "It becomes an ornament and stays on your tree",
+          kept: "Your wish is on the tree",
+          replay: "Light it again",
+        },
+        "zh-CN": {
+          eyebrow: (year) => `${year} · 圣诞`,
+          open: "点亮圣诞树",
+          title: (name) => (name ? `圣诞快乐，${name}` : "圣诞快乐"),
+          message: "愿这个冬天慢一点、暖一点，你在乎的光都在身边。",
+          hint: "点一下圣诞树，让它闪一闪",
+          wish: "挂一个愿望",
+          wishTitle: "今年最想要的是什么？",
+          placeholder: "一个愿望，几个字就好",
+          keep: "挂上去",
+          caption: "它会变成一颗挂饰，一直留在你的树上",
+          kept: "愿望挂好了",
+          replay: "再点亮一次",
+        },
+        ja: {
+          eyebrow: (year) => `${year} · クリスマス`,
+          open: "ツリーを灯す",
+          title: (name) => (name ? `メリークリスマス、${name}` : "メリークリスマス"),
+          message: "この冬がゆっくりと温かく、大切な灯りがいつもそばにありますように。",
+          hint: "ツリーに触れるときらめきます",
+          wish: "願いを飾る",
+          wishTitle: "今年いちばんの願いは？",
+          placeholder: "ひとつの願いを短く",
+          keep: "飾る",
+          caption: "オーナメントになってツリーに残ります",
+          kept: "願いを飾りました",
+          replay: "もう一度灯す",
+        },
+        ko: {
+          eyebrow: (year) => `${year} 크리스마스`,
+          open: "트리 밝히기",
+          title: (name) => (name ? `메리 크리스마스, ${name}` : "메리 크리스마스"),
+          message: "이번 겨울은 느리고 따뜻하길, 소중한 불빛이 늘 곁에 있길.",
+          hint: "트리를 누르면 반짝여요",
+          wish: "소원 걸기",
+          wishTitle: "올해 가장 바라는 건?",
+          placeholder: "소원 하나, 짧게",
+          keep: "걸기",
+          caption: "장식이 되어 트리에 계속 남아요",
+          kept: "소원을 걸었어요",
+          replay: "다시 밝히기",
+        },
+        de: {
+          eyebrow: (year) => `Weihnachten ${year}`,
+          open: "Baum anzünden",
+          title: (name) => (name ? `Frohe Weihnachten, ${name}` : "Frohe Weihnachten"),
+          message: "Möge dieser Winter warm und langsam sein und jedes Licht, das du liebst, nah bleiben.",
+          hint: "Berühre den Baum, dann funkelt er",
+          wish: "Wunsch aufhängen",
+          wishTitle: "Was wünschst du dir dieses Jahr?",
+          placeholder: "Ein Wunsch, ein paar Worte",
+          keep: "Aufhängen",
+          caption: "Er wird zu Schmuck und bleibt an deinem Baum",
+          kept: "Dein Wunsch hängt am Baum",
+          replay: "Noch einmal anzünden",
+        },
+        fr: {
+          eyebrow: (year) => `Noël ${year}`,
+          open: "Allumer le sapin",
+          title: (name) => (name ? `Joyeux Noël, ${name}` : "Joyeux Noël"),
+          message: "Que cet hiver soit doux et lent, et que chaque lumière que tu aimes reste près de toi.",
+          hint: "Touche le sapin pour le faire scintiller",
+          wish: "Accrocher un vœu",
+          wishTitle: "Que souhaites-tu cette année ?",
+          placeholder: "Un vœu, quelques mots",
+          keep: "L'accrocher",
+          caption: "Il devient une boule et reste sur ton sapin",
+          kept: "Ton vœu est sur le sapin",
+          replay: "Rallumer",
+        },
+        es: {
+          eyebrow: (year) => `Navidad ${year}`,
+          open: "Encender el árbol",
+          title: (name) => (name ? `Feliz Navidad, ${name}` : "Feliz Navidad"),
+          message: "Que este invierno sea cálido y lento, y que cada luz que quieres siga cerca.",
+          hint: "Toca el árbol para que brille",
+          wish: "Colgar un deseo",
+          wishTitle: "¿Qué deseas este año?",
+          placeholder: "Un deseo, pocas palabras",
+          keep: "Colgarlo",
+          caption: "Se vuelve un adorno y se queda en tu árbol",
+          kept: "Tu deseo está en el árbol",
+          replay: "Encender otra vez",
+        },
+      });
+      const PALETTE = ["#e8c170", "#d2455a", "#3fae7a", "#f4efe6"];
+      const words = {
+        eyebrow: COPY.eyebrow(PIECE.year),
+        title: COPY.title(PIECE.name),
+        message: PIECE.message || COPY.message,
+        from: PIECE.from ? `— ${PIECE.from}` : "",
+      };
+      document.documentElement.lang = PIECE.lang;
+      document.title = words.title;
+      for (const [id, text] of Object.entries({
+        introEyebrow: words.eyebrow,
+        open: COPY.open,
+        hint: COPY.hint,
+        wishOpen: COPY.wish,
+        wishTitle: COPY.wishTitle,
+        wishSend: COPY.keep,
+        wishCaption: COPY.caption,
+        eyebrow: words.eyebrow,
+      }))
+        document.getElementById(id).textContent = text;
+      document.getElementById("wishText").placeholder = COPY.placeholder;
+      const replayButton = document.getElementById("replay");
+      replayButton.dataset.tip = COPY.replay;
+      replayButton.setAttribute("aria-label", COPY.replay);
+      document.getElementById("wish").setAttribute("aria-label", COPY.wish);
+      document.querySelectorAll("[data-fill]").forEach((element) => {
+        element.textContent = words[element.dataset.fill];
+      });
+
+      let saved = { lit: false, wishes: [] };
+      window.pieceState = new Promise((resolve) => {
+        hb.ready(async () => {
+          saved = { ...saved, ...(await hb.store.get("tree", saved)) };
+          resolve(saved);
+        });
+      });
+      const persist = () => hb.store.set("tree", saved);
+    </script>
+
+    <script type="module">
+      const intro = document.getElementById("intro");
+      const payoff = document.getElementById("payoff");
+      const state = await window.pieceState;
+      const stage = await window.hbStage({
+        canvas: document.getElementById("scene"),
+        palette: PALETTE,
+        fog: 0x050a08,
+        fogDensity: 0.028,
+        camera: [0, 0.8, 17],
+        look: [0, 1.2, 0],
+      });
+      if (!stage) {
+        document.body.setAttribute("data-flat", "");
+      } else {
+        play(stage);
+      }
+
+      function play(stage) {
+        const { THREE, gsap, scene, camera, bloom, colors, reduced, shapes } = stage;
+        const [brass, cranberry, pine, snow] = colors;
+        const deepPine = new THREE.Color("#1f6b48");
+        stage.sky(4200, { accent: 0.1 });
+
+        // ── Falling snow, always ────────────────────────────────────────────────────────
+        const FLAKES = 2200;
+        const flakes = stage.points(FLAKES, 40, (i, p, c, s, a, ph) => {
+          p.set([(Math.random() - 0.5) * 44, Math.random() * 26 - 9, (Math.random() - 0.5) * 30 - 4], i * 3);
+          stage.tint(c, i, snow);
+          s[i] = 0.8 + Math.random() * 2.2;
+          a[i] = 0.25 + Math.random() * 0.5;
+          ph[i] = Math.random();
+        });
+        flakes.material.uniforms.uTwinkle.value = 0.15;
+        scene.add(flakes);
+        const flakeAt = flakes.geometry.attributes.position.array;
+        stage.onFrame((time, delta) => {
+          for (let i = 0; i < FLAKES; i += 1) {
+            const j = i * 3;
+            flakeAt[j + 1] -= delta * (0.35 + (i % 9) * 0.06);
+            flakeAt[j] += Math.sin(time * 0.6 + i) * 0.004;
+            if (flakeAt[j + 1] < -9) flakeAt[j + 1] = 17;
+          }
+          flakes.geometry.attributes.position.needsUpdate = true;
+        });
+
+        // ── The tree: one swarm, garlands, foliage tiers and a trunk ─────────────────────
+        const COUNT = reduced ? 9000 : 15000;
+        const BASE = -3.1;
+        const HEIGHT = 7.6;
+        const RADIUS = 3.2;
+        const role = (i) => (i % 6 === 0 ? "garland" : i % 41 === 0 ? "trunk" : "leaf");
+        const tree = stage.swarm(COUNT, 24, {
+          color: (i) => {
+            const kind = role(i);
+            if (kind === "garland") return i % 4 === 0 ? snow : brass;
+            if (kind === "trunk") return new THREE.Color("#8a6a3c");
+            return Math.random() < 0.08 ? snow : Math.random() < 0.55 ? pine : deepPine;
+          },
+          size: [0.6, 2],
+        });
+        tree.group.position.set(1.6, 0, 0);
+        const treeShape = () =>
+          shapes.from(COUNT, (i) => {
+            const kind = role(i);
+            if (kind === "trunk") {
+              const angle = Math.random() * Math.PI * 2;
+              return [Math.cos(angle) * 0.35 * Math.random(), BASE - Math.random() * 1, Math.sin(angle) * 0.35 * Math.random()];
+            }
+            if (kind === "garland") {
+              const strand = i % 3;
+              const t = (i / COUNT) * 0.96;
+              const angle = t * Math.PI * 9 + (strand * Math.PI * 2) / 3;
+              const r = RADIUS * (1 - t) * 1.04 + 0.05;
+              return [Math.cos(angle) * r, BASE + t * HEIGHT, Math.sin(angle) * r];
+            }
+            const t = 1 - Math.sqrt(Math.random());
+            const tier = 1 - 0.22 * ((t * 7) % 1);
+            const r = RADIUS * (1 - t) * tier * (0.55 + 0.45 * Math.sqrt(Math.random()));
+            const angle = Math.random() * Math.PI * 2;
+            return [Math.cos(angle) * r, BASE + t * HEIGHT + (Math.random() - 0.5) * 0.12, Math.sin(angle) * r];
+          });
+        const snowCloud = () =>
+          shapes.from(COUNT, () => {
+            const r = 2 + Math.pow(Math.random(), 0.7) * 11;
+            const angle = Math.random() * Math.PI * 2;
+            return [Math.cos(angle) * r - 1.6, (Math.random() - 0.5) * 9 + 1.5, Math.sin(angle) * r * 0.6 - 3];
+          });
+
+        // The star on top: its own swarm, folded into a five-pointed star.
+        const STAR = 1400;
+        const star = stage.swarm(STAR, 34, { color: (i) => (i % 5 === 0 ? snow : brass), size: [0.8, 2.6] });
+        star.group.position.set(1.6, BASE + HEIGHT + 0.75, 0);
+        const starShape = () =>
+          shapes.from(STAR, (i) => {
+            const k = Math.random() * 10;
+            const a0 = (Math.floor(k) / 10) * Math.PI * 2 - Math.PI / 2;
+            const a1 = ((Math.floor(k) + 1) / 10) * Math.PI * 2 - Math.PI / 2;
+            const r0 = Math.floor(k) % 2 === 0 ? 0.95 : 0.4;
+            const r1 = Math.floor(k) % 2 === 0 ? 0.4 : 0.95;
+            const f = k % 1;
+            const edge = [Math.cos(a0) * r0 * (1 - f) + Math.cos(a1) * r1 * f, -(Math.sin(a0) * r0 * (1 - f) + Math.sin(a1) * r1 * f)];
+            const fill = i % 3 === 0 ? Math.random() : 1;
+            return [edge[0] * fill, edge[1] * fill, (Math.random() - 0.5) * 0.15];
+          });
+
+        // Ornaments: fixed baubles plus one per wish, each a bright point on the cone.
+        const ornamentAt = (index, seed) => {
+          // Golden-ratio spacing scatters baubles evenly instead of in rings.
+          const t = 0.06 + 0.84 * ((index * 0.618034 + seed * 0.37) % 1);
+          const angle = index * 2.39996 + seed;
+          const r = RADIUS * (1 - t) * 1.02;
+          return new THREE.Vector3(Math.cos(angle) * r, BASE + t * HEIGHT, Math.sin(angle) * r);
+        };
+        const BAUBLES = 64;
+        const baubles = stage.points(BAUBLES, 60, (i, p, c, s, a, ph) => {
+          const at = ornamentAt(i, 0.5);
+          p.set([at.x, at.y, at.z], i * 3);
+          stage.tint(c, i, i % 5 === 0 ? snow : i % 2 ? cranberry : brass);
+          s[i] = 4 + Math.random() * 3.5;
+          a[i] = 0;
+          ph[i] = Math.random();
+        });
+        tree.group.add(baubles);
+        const wishOrnaments = new THREE.Group();
+        tree.group.add(wishOrnaments);
+        const hangWish = (index, fly) => {
+          const end = ornamentAt(index, 1.7);
+          const ornament = stage.points(1, 60, (i, p, c, s, a, ph) => {
+            p.set(fly ? [-1.6, -4, 8] : [end.x, end.y, end.z], 0);
+            stage.tint(c, 0, brass);
+            s[0] = 11;
+            a[0] = 1;
+            ph[0] = Math.random();
+          });
+          wishOrnaments.add(ornament);
+          if (!fly) return;
+          const from = { x: -1.6, y: -4, z: 8 };
+          gsap.to(from, {
+            x: end.x,
+            y: end.y,
+            z: end.z,
+            duration: 2.2,
+            ease: "power2.inOut",
+            onUpdate: () => {
+              ornament.geometry.attributes.position.array.set([from.x, from.y, from.z], 0);
+              ornament.geometry.attributes.position.needsUpdate = true;
+            },
+            onComplete: () => {
+              const world = end.clone().applyMatrix4(tree.group.matrixWorld);
+              stage.burst(world, [brass, snow], 160, { power: 0.6 });
+              hb.chime("success");
+            },
+          });
+        };
+        state.wishes.forEach((_, index) => hangWish(index, false));
+
+        // ── The acts ───────────────────────────────────────────────────────────────────
+        const title = document.getElementById("title");
+        title.setAttribute("aria-label", words.title);
+        // Letters animate one by one, but a word never breaks across lines.
+        const escape = (char) => ({ "<": "&lt;", "&": "&amp;" })[char] ?? char;
+        title.innerHTML = words.title
+          .split(" ")
+          .map((word) => `<span class="word">${[...word].map((char) => `<span class="char">${escape(char)}</span>`).join("")}</span>`)
+          .join(" ");
+        const message = document.getElementById("message");
+        const sign = document.getElementById("sign");
+        sign.textContent = words.from;
+        const baubleAlpha = baubles.geometry.attributes.aAlpha.array;
+        let glow = 0;
+        let spinning = false;
+        // The waiting star is a small ember; it opens to full size when it bursts.
+        let starScale = 0.35;
+
+        const showPayoff = (instant) => {
+          payoff.setAttribute("data-shown", "");
+          const chars = title.querySelectorAll(".char");
+          if (instant || reduced) {
+            gsap.set(chars, { opacity: 1, filter: "blur(0px)", y: 0, scale: 1 });
+            gsap.set(sign, { opacity: 1 });
+            message.textContent = words.message;
+            message.setAttribute("data-done", "");
+          } else {
+            gsap.to(chars, { opacity: 1, filter: "blur(0px)", y: 0, scale: 1, duration: 1.1, stagger: 0.05, ease: "expo.out" });
+            gsap.delayedCall(1.1, async () => {
+              await hb.typewrite(message, words.message, { speed: 55 });
+              message.setAttribute("data-done", "");
+              gsap.to(sign, { opacity: 1, duration: 1.2, ease: "power2.out" });
+            });
+          }
+          gsap.to({ v: glow }, { v: 1, duration: 2.4, onUpdate() { glow = this.targets()[0].v; } });
+          setTimeout(() => document.getElementById("hint").setAttribute("data-shown", ""), instant ? 600 : 6500);
+        };
+
+        const reveal = () => {
+          if (payoff.hasAttribute("data-shown")) return;
+          intro.setAttribute("data-gone", "");
+          hb.chime("magic");
+          if (reduced) {
+            tree.set(treeShape());
+            star.set(starShape());
+            starScale = 1;
+            spinning = true;
+            showPayoff(true);
+          } else {
+            gsap
+              .timeline()
+              .call(() => tree.morph(treeShape(), [0.012, 0.045]))
+              .to(camera.position, { z: 14, y: 1.3, duration: 4.2, ease: "power3.inOut" }, 0)
+              .to(bloom, { strength: 1.05, duration: 2, ease: "power2.out" }, 0.4)
+              .call(() => (spinning = true), null, 2.6)
+              .call(
+                () => {
+                  star.morph(starShape(), [0.05, 0.1]);
+                  gsap.to({ v: starScale }, {
+                    v: 1,
+                    duration: 0.8,
+                    ease: "back.out(2)",
+                    onUpdate() {
+                      starScale = this.targets()[0].v;
+                    },
+                  });
+                  stage.burst(new THREE.Vector3(1.6, BASE + HEIGHT + 0.75, 0), [brass, snow], 520, { power: 1.2 });
+                  stage.volley(6, 220, [18, [3, 8], [-5, -10]]);
+                  hb.chime("fanfare");
+                },
+                null,
+                3.4,
+              )
+              .to(bloom, { strength: 0.8, duration: 1.6, ease: "power2.out" }, 3.6)
+              .call(() => showPayoff(false), null, 4.4);
+          }
+          if (!state.lit) {
+            state.lit = true;
+            persist();
+            hb.say(`${PIECE.name || "The user"} lit the Christmas tree`);
+          }
+        };
+
+        document.getElementById("open").addEventListener("click", reveal);
+        document.addEventListener("keydown", (event) => {
+          if (!intro.hasAttribute("data-gone") && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            reveal();
+          }
+        });
+        document.getElementById("replay").addEventListener("click", () => {
+          spinning = false;
+          glow = 0;
+          payoff.removeAttribute("data-shown");
+          document.getElementById("hint").removeAttribute("data-shown");
+          gsap.set(title.querySelectorAll(".char"), { opacity: 0, filter: "blur(14px)", y: 24, scale: 1.1 });
+          gsap.set(sign, { opacity: 0 });
+          message.textContent = "";
+          message.removeAttribute("data-done");
+          camera.position.set(0, 0.8, 17);
+          tree.morph(snowCloud(), [0.02, 0.05]);
+          star.morph(shapes.core(STAR, 0.2));
+          starScale = 0.35;
+          setTimeout(reveal, 1200);
+        });
+
+        // A touch on the tree lets it sparkle; anywhere else, a small burst of snow light.
+        document.getElementById("scene").addEventListener("pointerdown", (event) => {
+          if (!payoff.hasAttribute("data-shown")) return;
+          const hit = stage.worldAt(event, 0);
+          if (!hit) return;
+          const nearTree = Math.abs(hit.x - 1.6) < RADIUS && hit.y > BASE - 1 && hit.y < BASE + HEIGHT + 1.5;
+          stage.burst(hit, nearTree ? [brass, cranberry, snow] : [snow, brass], nearTree ? 240 : 140, { power: nearTree ? 0.8 : 0.5, gravity: 0.0008 });
+          hb.chime("tap", 0.1);
+        });
+
+        // ── Wishes ─────────────────────────────────────────────────────────────────────
+        const wish = document.getElementById("wish");
+        const wishText = document.getElementById("wishText");
+        const wishSend = document.getElementById("wishSend");
+        const list = document.getElementById("wishes");
+        const showWishes = () => {
+          list.replaceChildren(
+            ...state.wishes.slice(-6).map((item) => {
+              const chip = document.createElement("span");
+              chip.className = "hb-chip";
+              chip.textContent = `✦ ${item.text}`;
+              chip.title = item.text;
+              return chip;
+            }),
+          );
+        };
+        showWishes();
+        const closeWish = () => wish.removeAttribute("data-open");
+        document.getElementById("wishOpen").addEventListener("click", () => {
+          wish.setAttribute("data-open", "");
+          setTimeout(() => wishText.focus(), 200);
+        });
+        wishText.addEventListener("input", () => (wishSend.disabled = !wishText.value.trim()));
+        const keepWish = () => {
+          const text = wishText.value.trim();
+          if (!text) return;
+          state.wishes.push({ text, at: Date.now() });
+          persist();
+          closeWish();
+          wishText.value = "";
+          wishSend.disabled = true;
+          hangWish(state.wishes.length - 1, true);
+          showWishes();
+          hb.toast(COPY.kept);
+          hb.say(`${PIECE.name || "The user"} hung a Christmas wish on the tree: "${text}"`);
+        };
+        wishSend.addEventListener("click", keepWish);
+        wishText.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") keepWish();
+          if (event.key === "Escape") closeWish();
+        });
+
+        // ── Life ───────────────────────────────────────────────────────────────────────
+        stage.onFrame((time) => {
+          if (spinning) tree.group.rotation.y = time * 0.18;
+          star.group.rotation.y = Math.sin(time * 0.8) * 0.4;
+          star.group.scale.setScalar(starScale * (1 + 0.06 * Math.sin(time * 2.4)));
+          // Folded into its core the star would saturate into a hard block of light; keep it an ember.
+          star.cloud.material.uniforms.uFade.value = 0.1 + 0.9 * Math.max(0, (starScale - 0.35) / 0.65);
+          for (let i = 0; i < BAUBLES; i += 1) baubleAlpha[i] = glow * (0.55 + 0.45 * Math.sin(time * 2 + i * 1.7));
+          baubles.geometry.attributes.aAlpha.needsUpdate = true;
+        });
+
+        tree.set(snowCloud());
+        star.set(shapes.core(STAR, 0.2));
+        stage.start();
+        requestAnimationFrame(() => intro.removeAttribute("data-waiting"));
+
+        // A tree already lit opens on its payoff, with a way to light it again.
+        if (state.lit) {
+          intro.setAttribute("data-gone", "");
+          camera.position.set(0, 1.3, 14);
+          tree.set(treeShape());
+          star.set(starShape());
+          starScale = 1;
+          spinning = true;
+          showPayoff(true);
+        }
+      }
+    </script>
+  </body>
+</html>

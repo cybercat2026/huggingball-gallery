@@ -1,0 +1,4 @@
+{
+  "slots": { "lang": "en", "name": "Lin", "age": 27, "message": "Another year of late-night ideas and early coffee. I'm proud of you, keep the good chaos going.", "from": "Momo", "date": "2026-12-08" },
+  "preview": { "wait": 1500, "click": ["#open"], "after": 9000 }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "huggingball-gallery",
+  "private": true,
+  "type": "module",
+  "description": "HuggingBall Moments gallery: occasion pieces, wallpapers and widgets the app downloads.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "check:network": "node scripts/check.mjs --network",
+    "build": "node scripts/build.mjs",
+    "dev": "node harness/server.mjs",
+    "previews": "node scripts/preview.mjs",
+    "keygen": "node scripts/keygen.mjs",
+    "sync-kit": "node scripts/sync-kit.mjs",
+    "bundle:app": "node scripts/bundle-app.mjs"
+  }
+}

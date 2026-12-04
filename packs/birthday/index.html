@@ -1,0 +1,1165 @@
+<!doctype html>
+<!--
+  Birthday stage, the gallery's reference celebration.
+  Three acts: anticipation (a slow particle galaxy and one glowing cue), a choreographed reveal
+  (the galaxy collapses into a star, bursts into the age, then blooms into a beating heart, with
+  fireworks, bloom and sound), and a payoff that stays alive (the name, a typed message, a signed
+  note, lanterns rising, fireworks wherever the user clicks, wishes that become stars and stay).
+  The name, age, message and signature arrive as slots; every fixed word is in COPY.
+-->
+<html lang="en" data-hb-style="ember">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Happy birthday</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+    <style>
+      body {
+        background: #0c0810;
+        cursor: default;
+      }
+      #scene {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      /* Everything readable floats above the 3D scene in the lower third, clear of the heart. */
+      .layer {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        display: grid;
+        pointer-events: none;
+      }
+      .layer > * {
+        pointer-events: auto;
+      }
+      .intro {
+        place-items: end center;
+        padding-bottom: 14vh;
+        text-align: center;
+        transition:
+          opacity 700ms var(--hb-ease),
+          filter 700ms var(--hb-ease);
+      }
+      .intro[data-waiting] .hb-stack {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      .intro .hb-stack {
+        transition:
+          opacity 1.2s var(--hb-ease),
+          transform 1.2s var(--hb-ease);
+      }
+      .intro[data-gone] {
+        opacity: 0;
+        filter: blur(10px);
+        pointer-events: none;
+      }
+      .intro .hb-stack {
+        align-items: center;
+      }
+      .open {
+        box-shadow:
+          0 0 0 1px rgb(255 230 190 / 35%),
+          0 0 60px -8px var(--hb-glow),
+          0 18px 40px -16px rgb(0 0 0 / 70%);
+      }
+      .payoff {
+        grid-template-rows: 1fr auto;
+        padding: clamp(20px, 4vw, 56px);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .payoff[data-shown] {
+        opacity: 1;
+      }
+      .payoff[data-shown] > * {
+        pointer-events: auto;
+      }
+      .copy {
+        grid-row: 2;
+        justify-self: center;
+        max-width: min(880px, 92vw);
+        text-align: center;
+        pointer-events: none;
+      }
+      .title {
+        font-size: clamp(44px, 7.4vw, 112px);
+        text-shadow: 0 0 40px rgb(246 197 111 / 35%);
+      }
+      .title .word {
+        display: inline-block;
+        white-space: nowrap;
+      }
+      .title .char {
+        display: inline-block;
+        opacity: 0;
+        filter: blur(14px);
+        transform: translateY(24px) scale(1.1);
+      }
+      .message {
+        min-height: 1.6em;
+        margin-top: 14px;
+        color: var(--hb-text);
+        font-size: clamp(16px, 1.7vw, 21px);
+      }
+      .message::after {
+        content: "";
+        display: inline-block;
+        width: 2px;
+        height: 1em;
+        margin-left: 4px;
+        vertical-align: -0.12em;
+        background: var(--hb-accent);
+        animation: caret 1s steps(1) infinite;
+      }
+      .message[data-done]::after {
+        display: none;
+      }
+      @keyframes caret {
+        50% {
+          opacity: 0;
+        }
+      }
+      .sign {
+        margin-top: 10px;
+        opacity: 0;
+      }
+      .actions {
+        position: fixed;
+        right: clamp(20px, 3vw, 40px);
+        bottom: clamp(20px, 3vw, 40px);
+        z-index: 3;
+        opacity: 0;
+        transform: translateY(12px);
+        transition:
+          opacity 600ms var(--hb-ease),
+          transform 600ms var(--hb-ease);
+      }
+      .payoff[data-shown] .actions {
+        opacity: 1;
+        transform: none;
+        transition-delay: 1.4s;
+      }
+      .wish {
+        position: fixed;
+        left: 50%;
+        bottom: clamp(24px, 6vh, 72px);
+        z-index: 4;
+        width: min(520px, 92vw);
+        transform: translate(-50%, 24px) scale(0.98);
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 360ms var(--hb-ease),
+          transform 420ms var(--hb-spring);
+      }
+      .wish[data-open] {
+        transform: translate(-50%, 0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .wish .hb-input {
+        font-size: 17px;
+      }
+      .hint {
+        position: fixed;
+        left: 50%;
+        top: clamp(20px, 4vh, 40px);
+        z-index: 3;
+        transform: translateX(-50%);
+        opacity: 0;
+        transition: opacity 800ms var(--hb-ease);
+      }
+      .hint[data-shown] {
+        opacity: 0.8;
+      }
+      /* Toasts rise above the action row instead of covering it. */
+      .hb-toast-host {
+        bottom: 96px;
+      }
+      /* Narrow or portrait screens: the actions center under the words. */
+      @media (max-width: 900px) {
+        .payoff {
+          padding-bottom: 96px;
+        }
+        .actions {
+          left: 50%;
+          right: auto;
+          justify-content: center;
+          transform: translate(-50%, 12px);
+        }
+        .payoff[data-shown] .actions {
+          transform: translateX(-50%);
+        }
+        .hb-toast-host {
+          top: 72px;
+          bottom: auto;
+        }
+      }
+      .fallback {
+        display: none;
+      }
+      body[data-flat] .fallback {
+        display: grid;
+      }
+      body[data-flat] #scene {
+        display: none;
+      }
+    </style>
+  </head>
+  <body class="hb-page">
+    <canvas id="scene" aria-hidden="true"></canvas>
+
+    <section class="layer intro" id="intro" data-waiting>
+      <div class="hb-stack" style="--gap: 22px">
+        <p class="hb-eyebrow" id="introEyebrow"></p>
+        <button
+          class="hb-btn hb-btn--primary hb-btn--lg open hb-cue"
+          id="open"
+          type="button"
+        >
+        </button>
+      </div>
+    </section>
+
+    <section class="layer payoff" id="payoff">
+      <p class="hb-caption hint" id="hint"></p>
+      <div class="copy">
+        <p class="hb-eyebrow" id="eyebrow"></p>
+        <h1 class="hb-display title" id="title" aria-label=""></h1>
+        <p class="hb-lead message" id="message"></p>
+        <span class="hb-signature sign" id="sign"></span>
+      </div>
+      <div class="hb-row actions" style="--gap: 10px">
+        <span class="hb-badge" id="wishCount" hidden></span>
+        <button
+          class="hb-btn hb-btn--ghost hb-btn--icon"
+          id="replay"
+          type="button"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 12a9 9 0 1 0 3-6.7" />
+            <path d="M3 4v5h5" />
+          </svg>
+        </button>
+        <button class="hb-btn hb-btn--primary" id="wishOpen" type="button">
+        </button>
+      </div>
+    </section>
+
+    <div
+      class="hb-card hb-card--glass wish"
+      id="wish"
+      role="dialog"
+    >
+      <div class="hb-stack" style="--gap: 14px">
+        <p class="hb-heading" id="wishTitle"></p>
+        <div class="hb-row" style="--gap: 10px; flex-wrap: nowrap">
+          <input
+            class="hb-input"
+            id="wishText"
+            maxlength="60"
+            autocomplete="off"
+          />
+          <button
+            class="hb-btn hb-btn--primary"
+            id="wishSend"
+            type="button"
+            disabled
+          >
+          </button>
+        </div>
+        <p class="hb-caption" id="wishCaption"></p>
+      </div>
+    </div>
+
+    <section class="layer fallback hb-center" aria-live="polite">
+      <div class="hb-stack hb-center" style="--gap: 16px">
+        <p class="hb-eyebrow" data-fill="eyebrow"></p>
+        <h1 class="hb-display" data-fill="title"></h1>
+        <p class="hb-lead" data-fill="message"></p>
+        <span class="hb-signature" data-fill="from"></span>
+      </div>
+    </section>
+
+    <script>
+      // The person and the words come from the host and the companion; these are only fallbacks.
+      const PIECE = hb.piece({
+        lang: "en",
+        name: "",
+        age: 0,
+        message: "",
+        from: "",
+        date: "",
+      });
+      const hasAge = Number.isInteger(PIECE.age) && PIECE.age > 0 && PIECE.age < 130;
+      const day = (() => {
+        const date = PIECE.date ? new Date(`${PIECE.date}T12:00:00`) : new Date();
+        try {
+          return new Intl.DateTimeFormat(PIECE.lang, { month: "long", day: "numeric" }).format(date);
+        } catch {
+          return date.toDateString();
+        }
+      })();
+      const COPY = hb.local({
+        en: {
+          intro: (name) => (name ? `${day} · for ${name}` : day),
+          eyebrow: (age) => (age ? `${age} today · ${day}` : day),
+          title: (name) => (name ? `Happy birthday, ${name}` : "Happy birthday"),
+          message: "A new year of you: good sleep, good food, and every place you want to go within reach.",
+          open: "Open your gift",
+          hint: "Click the night sky to launch a firework",
+          replay: "Play it again",
+          wish: "Make a wish",
+          wishTitle: "Close your eyes and write it down",
+          placeholder: "The one thing you want most this year",
+          keep: "Keep it",
+          caption: "It becomes a star and stays in this sky",
+          kept: "Your wish is kept",
+          wishCount: (n) => (n === 1 ? "1 wish in the sky" : `${n} wishes in the sky`),
+        },
+        "zh-CN": {
+          intro: (name) => (name ? `${day} · 给${name}` : day),
+          eyebrow: (age) => (age ? `${age} 岁 · ${day}` : day),
+          title: (name) => (name ? `生日快乐，${name}` : "生日快乐"),
+          message: "新的一岁，愿你常有好觉，也常有好饭，想去的地方都去得成。",
+          open: "拆开礼物",
+          hint: "点一下夜空，放一朵烟花",
+          replay: "再放一次",
+          wish: "许个愿",
+          wishTitle: "闭上眼，写下它",
+          placeholder: "今年最想实现的一件事",
+          keep: "收好",
+          caption: "它会变成一颗星，留在这片夜空里",
+          kept: "愿望收好了",
+          wishCount: (n) => `夜空里有 ${n} 个愿望`,
+        },
+        ja: {
+          intro: (name) => (name ? `${day} · ${name}へ` : day),
+          eyebrow: (age) => (age ? `${age} 歳 · ${day}` : day),
+          title: (name) => (name ? `お誕生日おめでとう、${name}` : "お誕生日おめでとう"),
+          message: "新しい一年が、よく眠れて、おいしいものに恵まれて、行きたい場所へ行ける年になりますように。",
+          open: "プレゼントを開ける",
+          hint: "夜空をクリックすると花火が上がります",
+          replay: "もう一度",
+          wish: "願いごとをする",
+          wishTitle: "目を閉じて、書いてみて",
+          placeholder: "今年いちばん叶えたいこと",
+          keep: "しまう",
+          caption: "星になって、この夜空に残ります",
+          kept: "願いをしまいました",
+          wishCount: (n) => `夜空に ${n} つの願い`,
+        },
+        ko: {
+          intro: (name) => (name ? `${day} · ${name}에게` : day),
+          eyebrow: (age) => (age ? `${age}번째 생일 · ${day}` : day),
+          title: (name) => (name ? `생일 축하해, ${name}` : "생일 축하해"),
+          message: "새로운 한 해, 잘 자고 잘 먹고 가고 싶은 곳은 모두 가보길.",
+          open: "선물 열기",
+          hint: "밤하늘을 누르면 불꽃이 터져요",
+          replay: "다시 보기",
+          wish: "소원 빌기",
+          wishTitle: "눈을 감고 적어 봐",
+          placeholder: "올해 가장 이루고 싶은 것",
+          keep: "간직하기",
+          caption: "별이 되어 이 하늘에 남아요",
+          kept: "소원을 간직했어요",
+          wishCount: (n) => `하늘에 소원 ${n}개`,
+        },
+        de: {
+          intro: (name) => (name ? `${day} · für ${name}` : day),
+          eyebrow: (age) => (age ? `${age} Jahre · ${day}` : day),
+          title: (name) => (name ? `Alles Gute, ${name}` : "Alles Gute zum Geburtstag"),
+          message: "Ein neues Jahr: guter Schlaf, gutes Essen und jeder Ort, an den du willst, in Reichweite.",
+          open: "Geschenk öffnen",
+          hint: "Klick in den Nachthimmel für ein Feuerwerk",
+          replay: "Noch einmal",
+          wish: "Wünsch dir was",
+          wishTitle: "Augen zu und aufschreiben",
+          placeholder: "Was du dir dieses Jahr am meisten wünschst",
+          keep: "Behalten",
+          caption: "Er wird ein Stern und bleibt an diesem Himmel",
+          kept: "Dein Wunsch ist sicher",
+          wishCount: (n) => (n === 1 ? "1 Wunsch am Himmel" : `${n} Wünsche am Himmel`),
+        },
+        fr: {
+          intro: (name) => (name ? `${day} · pour ${name}` : day),
+          eyebrow: (age) => (age ? `${age} ans · ${day}` : day),
+          title: (name) => (name ? `Joyeux anniversaire, ${name}` : "Joyeux anniversaire"),
+          message: "Une nouvelle année : de bonnes nuits, de bons repas et tous les endroits rêvés à portée.",
+          open: "Ouvrir le cadeau",
+          hint: "Clique dans le ciel pour lancer un feu d'artifice",
+          replay: "Rejouer",
+          wish: "Faire un vœu",
+          wishTitle: "Ferme les yeux et écris-le",
+          placeholder: "Ce que tu veux le plus cette année",
+          keep: "Le garder",
+          caption: "Il devient une étoile et reste dans ce ciel",
+          kept: "Ton vœu est gardé",
+          wishCount: (n) => (n === 1 ? "1 vœu dans le ciel" : `${n} vœux dans le ciel`),
+        },
+        es: {
+          intro: (name) => (name ? `${day} · para ${name}` : day),
+          eyebrow: (age) => (age ? `${age} años · ${day}` : day),
+          title: (name) => (name ? `Feliz cumpleaños, ${name}` : "Feliz cumpleaños"),
+          message: "Un año nuevo: buen sueño, buena comida y cada lugar que quieras al alcance.",
+          open: "Abrir el regalo",
+          hint: "Haz clic en el cielo para lanzar un fuego artificial",
+          replay: "Repetir",
+          wish: "Pedir un deseo",
+          wishTitle: "Cierra los ojos y escríbelo",
+          placeholder: "Lo que más quieres este año",
+          keep: "Guardarlo",
+          caption: "Se vuelve una estrella y se queda en este cielo",
+          kept: "Tu deseo está guardado",
+          wishCount: (n) => (n === 1 ? "1 deseo en el cielo" : `${n} deseos en el cielo`),
+        },
+      });
+      const words = {
+        eyebrow: COPY.eyebrow(hasAge ? PIECE.age : 0),
+        title: COPY.title(PIECE.name),
+        message: PIECE.message || COPY.message,
+        from: PIECE.from ? `— ${PIECE.from}` : "",
+      };
+      const PALETTE = ["#f6c56f", "#ff8a7a", "#ff5d8f", "#ffe9c9"];
+
+      let saved = { opened: false, wishes: [] };
+      // Restore before anything else; the 3D scene waits for this, never the other way round.
+      window.pieceState = new Promise((resolve) => {
+        hb.ready(async () => {
+          saved = { ...saved, ...(await hb.store.get("birthday", saved)) };
+          resolve(saved);
+        });
+      });
+      const persist = () => hb.store.set("birthday", saved);
+
+      document.documentElement.lang = PIECE.lang;
+      document.title = words.title;
+      for (const [id, text] of Object.entries({
+        introEyebrow: COPY.intro(PIECE.name),
+        eyebrow: words.eyebrow,
+        open: COPY.open,
+        hint: COPY.hint,
+        wishOpen: COPY.wish,
+        wishTitle: COPY.wishTitle,
+        wishSend: COPY.keep,
+        wishCaption: COPY.caption,
+      }))
+        document.getElementById(id).textContent = text;
+      document.getElementById("wishText").placeholder = COPY.placeholder;
+      document.getElementById("replay").dataset.tip = COPY.replay;
+      document.getElementById("replay").setAttribute("aria-label", COPY.replay);
+      document.getElementById("wish").setAttribute("aria-label", COPY.wish);
+      document.querySelectorAll("[data-fill]").forEach((element) => {
+        element.textContent = words[element.dataset.fill];
+      });
+    </script>
+
+    <script type="module">
+      const intro = document.getElementById("intro");
+      const payoff = document.getElementById("payoff");
+      const flat = () => {
+        document.body.setAttribute("data-flat", "");
+        intro.setAttribute("data-gone", "");
+        intro.removeAttribute("data-waiting");
+      };
+
+      let THREE, EffectComposer, RenderPass, UnrealBloomPass, OutputPass;
+      try {
+        THREE = await import("three");
+        ({ EffectComposer } =
+          await import("three/addons/postprocessing/EffectComposer.js"));
+        ({ RenderPass } =
+          await import("three/addons/postprocessing/RenderPass.js"));
+        ({ UnrealBloomPass } =
+          await import("three/addons/postprocessing/UnrealBloomPass.js"));
+        ({ OutputPass } =
+          await import("three/addons/postprocessing/OutputPass.js"));
+      } catch (error) {
+        console.warn("3D unavailable, showing the still version", error);
+      }
+      const state = await window.pieceState;
+      if (!THREE || !window.gsap) {
+        flat();
+      } else {
+        stage();
+      }
+
+      function stage() {
+        const reduced = hb.reduced();
+        const canvas = document.getElementById("scene");
+        const renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: false,
+          powerPreference: "high-performance",
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x0c0610, 0.035);
+        const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
+        camera.position.set(0, 0.6, 15);
+
+        const composer = new EffectComposer(renderer);
+        composer.addPass(new RenderPass(scene, camera));
+        const bloom = new UnrealBloomPass(
+          new THREE.Vector2(1, 1),
+          0.7,
+          0.55,
+          0.12,
+        );
+        composer.addPass(bloom);
+        composer.addPass(new OutputPass());
+
+        // One soft, glowing point shader for stars, the hero swarm, lanterns and fireworks.
+        const pointMaterial = (scale) =>
+          new THREE.ShaderMaterial({
+            uniforms: {
+              uTime: { value: 0 },
+              uScale: { value: scale },
+              uRatio: { value: renderer.getPixelRatio() },
+              uFade: { value: 1 },
+            },
+            vertexShader: `
+          attribute float aSize; attribute float aAlpha; attribute float aPhase; attribute vec3 aColor;
+          uniform float uTime, uScale, uRatio; varying vec3 vColor; varying float vAlpha;
+          void main() {
+            vec4 view = modelViewMatrix * vec4(position, 1.0);
+            gl_Position = projectionMatrix * view;
+            float twinkle = 0.65 + 0.35 * sin(uTime * 2.2 + aPhase * 6.2831);
+            gl_PointSize = aSize * uScale * uRatio * (1.0 / -view.z) * (0.85 + 0.3 * twinkle);
+            vColor = aColor; vAlpha = aAlpha * twinkle;
+          }`,
+            fragmentShader: `
+          uniform float uFade; varying vec3 vColor; varying float vAlpha;
+          void main() {
+            float d = length(gl_PointCoord - 0.5);
+            float core = smoothstep(0.5, 0.0, d);
+            gl_FragColor = vec4(vColor * (0.6 + core), pow(core, 1.6) * vAlpha * uFade);
+          }`,
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+          });
+        const colors = PALETTE.map((hex) => new THREE.Color(hex));
+        const pointCloud = (count, scale, fill) => {
+          const geometry = new THREE.BufferGeometry();
+          const position = new Float32Array(count * 3);
+          const color = new Float32Array(count * 3);
+          const size = new Float32Array(count);
+          const alpha = new Float32Array(count);
+          const phase = new Float32Array(count);
+          for (let i = 0; i < count; i += 1)
+            fill(i, position, color, size, alpha, phase);
+          geometry.setAttribute(
+            "position",
+            new THREE.BufferAttribute(position, 3),
+          );
+          geometry.setAttribute("aColor", new THREE.BufferAttribute(color, 3));
+          geometry.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
+          geometry.setAttribute("aAlpha", new THREE.BufferAttribute(alpha, 1));
+          geometry.setAttribute("aPhase", new THREE.BufferAttribute(phase, 1));
+          const points = new THREE.Points(geometry, pointMaterial(scale));
+          points.frustumCulled = false;
+          return points;
+        };
+        const tint = (array, i, c) => {
+          array[i * 3] = c.r;
+          array[i * 3 + 1] = c.g;
+          array[i * 3 + 2] = c.b;
+        };
+
+        // ── The sky: a deep star sphere, plus one bright star per wish ever made ──────────
+        const sky = pointCloud(5000, 60, (i, p, c, s, a, ph) => {
+          const r = 40 + Math.random() * 50;
+          const u = Math.random() * Math.PI * 2;
+          const v = Math.acos(2 * Math.random() - 1);
+          p.set(
+            [
+              r * Math.sin(v) * Math.cos(u),
+              r * Math.cos(v),
+              r * Math.sin(v) * Math.sin(u) - 20,
+            ],
+            i * 3,
+          );
+          tint(c, i, Math.random() < 0.15 ? colors[0] : colors[3]);
+          s[i] = 1 + Math.random() * 2.4;
+          a[i] = 0.35 + Math.random() * 0.65;
+          ph[i] = Math.random();
+        });
+        scene.add(sky);
+        const wishStars = new THREE.Group();
+        scene.add(wishStars);
+        const addWishStar = (index) => {
+          const star = pointCloud(1, 60, (i, p, c, s, a, ph) => {
+            const angle = index * 2.39996;
+            p.set(
+              [
+                Math.cos(angle) * (6 + (index % 5)),
+                5.2 + (index % 3) * 0.8,
+                -6 - Math.sin(angle) * 3,
+              ],
+              0,
+            );
+            tint(c, 0, colors[0]);
+            s[0] = 14;
+            a[0] = 1;
+            ph[0] = Math.random();
+          });
+          wishStars.add(star);
+          return star;
+        };
+        state.wishes.forEach((_, index) => addWishStar(index));
+
+        // ── The hero swarm: every particle flies between shapes ───────────────────────────
+        const COUNT = 16000;
+        const hero = pointCloud(COUNT, 26, (i, p, c, s, a, ph) => {
+          tint(
+            c,
+            i,
+            Math.random() < 0.12
+              ? colors[3]
+              : colors[Math.floor(Math.random() * 3)],
+          );
+          s[i] = 0.6 + Math.random() * 1.6;
+          a[i] = 0.55 + Math.random() * 0.45;
+          ph[i] = Math.random();
+        });
+        const heroGroup = new THREE.Group();
+        heroGroup.position.y = 1.4;
+        heroGroup.add(hero);
+        scene.add(heroGroup);
+        const current = hero.geometry.attributes.position.array;
+        const speed = Float32Array.from(
+          { length: COUNT },
+          () => 0.02 + Math.random() * 0.05,
+        );
+        let target = new Float32Array(COUNT * 3);
+
+        const shapes = {
+          galaxy() {
+            const out = new Float32Array(COUNT * 3);
+            for (let i = 0; i < COUNT; i += 1) {
+              const inCore = i % 6 === 0;
+              const radius = inCore
+                ? Math.pow(Math.random(), 2) * 1.2
+                : 0.4 + Math.pow(Math.random(), 1.4) * 6.8;
+              const arm = (i % 4) * (Math.PI / 2);
+              const spread =
+                (Math.random() - 0.5) *
+                (inCore ? Math.PI * 2 : 0.55 / (0.6 + radius * 0.25));
+              const angle = radius * 1.35 + arm + spread;
+              const lift =
+                (Math.random() - 0.5) *
+                (inCore ? 0.7 : 0.25) *
+                Math.exp(-radius * 0.25);
+              out.set(
+                [Math.cos(angle) * radius, lift, Math.sin(angle) * radius],
+                i * 3,
+              );
+            }
+            return out;
+          },
+          core() {
+            const out = new Float32Array(COUNT * 3);
+            for (let i = 0; i < COUNT; i += 1) {
+              const v = new THREE.Vector3()
+                .randomDirection()
+                .multiplyScalar(Math.pow(Math.random(), 2) * 0.35);
+              out.set([v.x, v.y, v.z], i * 3);
+            }
+            return out;
+          },
+          heart() {
+            const out = new Float32Array(COUNT * 3);
+            for (let i = 0; i < COUNT; i += 1) {
+              const t = Math.random() * Math.PI * 2;
+              const fill =
+                i % 4 === 0
+                  ? Math.sqrt(Math.random())
+                  : 0.92 + Math.random() * 0.08;
+              const x = 16 * Math.pow(Math.sin(t), 3);
+              const y =
+                13 * Math.cos(t) -
+                5 * Math.cos(2 * t) -
+                2 * Math.cos(3 * t) -
+                Math.cos(4 * t);
+              const depth = (Math.random() - 0.5) * 2.4 * (1 - fill * 0.6);
+              out.set([x * 0.155 * fill, y * 0.155 * fill + 0.9, depth], i * 3);
+            }
+            return out;
+          },
+          // Text drawn on a 2D canvas, sampled pixel by pixel into 3D points.
+          text(label, worldWidth, font) {
+            const board = document.createElement("canvas");
+            const context = board.getContext("2d");
+            board.width = 1400;
+            board.height = 520;
+            context.fillStyle = "#fff";
+            context.textAlign = "center";
+            context.textBaseline = "middle";
+            context.font = font;
+            context.fillText(label, board.width / 2, board.height / 2);
+            const pixels = context.getImageData(
+              0,
+              0,
+              board.width,
+              board.height,
+            ).data;
+            const hits = [];
+            for (let y = 0; y < board.height; y += 3)
+              for (let x = 0; x < board.width; x += 3)
+                if (pixels[(y * board.width + x) * 4 + 3] > 140)
+                  hits.push(x, y);
+            const scale = worldWidth / board.width;
+            const out = new Float32Array(COUNT * 3);
+            for (let i = 0; i < COUNT; i += 1) {
+              const pick = Math.floor(Math.random() * (hits.length / 2)) * 2;
+              out.set(
+                [
+                  (hits[pick] - board.width / 2) * scale +
+                    (Math.random() - 0.5) * 0.04,
+                  (board.height / 2 - hits[pick + 1]) * scale +
+                    (Math.random() - 0.5) * 0.04,
+                  (Math.random() - 0.5) * 0.5,
+                ],
+                i * 3,
+              );
+            }
+            return out;
+          },
+        };
+        const morph = (next) => {
+          target = next;
+        };
+        current.set(shapes.galaxy());
+        morph(shapes.galaxy());
+        hero.geometry.attributes.position.needsUpdate = true;
+
+        // ── Lanterns: warm lights drifting up through the payoff ──────────────────────────
+        const LANTERNS = 90;
+        const lanterns = pointCloud(LANTERNS, 60, (i, p, c, s, a, ph) => {
+          p.set(
+            [
+              (Math.random() - 0.5) * 30,
+              -8 - Math.random() * 16,
+              -4 - Math.random() * 14,
+            ],
+            i * 3,
+          );
+          tint(c, i, Math.random() < 0.7 ? colors[0] : colors[1]);
+          s[i] = 6 + Math.random() * 10;
+          a[i] = 0;
+          ph[i] = Math.random();
+        });
+        scene.add(lanterns);
+        let lanternsOn = 0;
+
+        // ── Fireworks: pooled bursts that fall, fade and free themselves ─────────────────
+        const bursts = [];
+        const firework = (origin, palette = colors, amount = 220) => {
+          if (reduced) return;
+          const velocities = [];
+          const points = pointCloud(amount, 34, (i, p, c, s, a, ph) => {
+            p.set([origin.x, origin.y, origin.z], i * 3);
+            const direction = new THREE.Vector3()
+              .randomDirection()
+              .multiplyScalar(0.07 + Math.random() * 0.1);
+            velocities.push(direction);
+            tint(c, i, palette[Math.floor(Math.random() * palette.length)]);
+            s[i] = 1.2 + Math.random() * 2.4;
+            a[i] = 1;
+            ph[i] = Math.random();
+          });
+          scene.add(points);
+          bursts.push({ points, velocities, life: 1 });
+        };
+        const volley = (count, delay = 260) => {
+          for (let i = 0; i < count; i += 1)
+            setTimeout(
+              () => {
+                firework(
+                  new THREE.Vector3(
+                    (Math.random() - 0.5) * 16,
+                    2 + Math.random() * 5,
+                    -4 - Math.random() * 6,
+                  ),
+                  [colors[i % 3], colors[3]],
+                );
+              },
+              i * delay + Math.random() * 120,
+            );
+        };
+
+        // ── The acts ──────────────────────────────────────────────────────────────────────
+        const title = document.getElementById("title");
+        const titleText = words.title;
+        title.setAttribute("aria-label", titleText);
+        // Letters animate one by one, but a word never breaks across lines.
+        const escape = (char) => ({ "<": "&lt;", "&": "&amp;" })[char] ?? char;
+        title.innerHTML = titleText
+          .split(" ")
+          .map(
+            (word) =>
+              `<span class="word">${[...word].map((char) => `<span class="char">${escape(char)}</span>`).join("")}</span>`,
+          )
+          .join(" ");
+        const message = document.getElementById("message");
+        const sign = document.getElementById("sign");
+        sign.textContent = words.from;
+        const numberShape = () =>
+          shapes.text(
+            String(PIECE.age),
+            7,
+            "600 460px ui-serif, 'New York', 'Songti SC', serif",
+          );
+        let beating = false;
+
+        const showPayoff = (instant) => {
+          payoff.setAttribute("data-shown", "");
+          const chars = title.querySelectorAll(".char");
+          if (instant || reduced) {
+            gsap.set(chars, {
+              opacity: 1,
+              filter: "blur(0px)",
+              y: 0,
+              scale: 1,
+            });
+            gsap.set(sign, { opacity: 1 });
+            message.textContent = words.message;
+            message.setAttribute("data-done", "");
+          } else {
+            gsap.to(chars, {
+              opacity: 1,
+              filter: "blur(0px)",
+              y: 0,
+              scale: 1,
+              duration: 1.1,
+              stagger: 0.07,
+              ease: "expo.out",
+            });
+            gsap.delayedCall(1.1, async () => {
+              await hb.typewrite(message, words.message, { speed: 55 });
+              message.setAttribute("data-done", "");
+              gsap.to(sign, { opacity: 1, duration: 1.2, ease: "power2.out" });
+            });
+          }
+          gsap.to(
+            {},
+            {
+              duration: 3,
+              onUpdate() {
+                lanternsOn = this.progress();
+              },
+            },
+          );
+          setTimeout(
+            () =>
+              document.getElementById("hint").setAttribute("data-shown", ""),
+            instant ? 600 : 6000,
+          );
+        };
+
+        const reveal = () => {
+          if (payoff.hasAttribute("data-shown")) return;
+          intro.setAttribute("data-gone", "");
+          hb.chime("magic");
+          if (reduced) {
+            morph(shapes.heart());
+            beating = true;
+            showPayoff(true);
+          } else {
+            const timeline = gsap.timeline();
+            timeline
+              .call(() => morph(shapes.core()))
+              .to(bloom, { strength: 2.6, duration: 1.2, ease: "power2.in" }, 0)
+              .to(
+                camera.position,
+                { z: 11.5, y: 0.4, duration: 3.5, ease: "power3.inOut" },
+                0,
+              )
+              .call(
+                () => {
+                  // Without an age the swarm goes from the bright core straight to the heart.
+                  if (hasAge) morph(numberShape());
+                  speed.forEach(
+                    (_, i) => (speed[i] = 0.05 + Math.random() * 0.06),
+                  );
+                  firework(new THREE.Vector3(0, 1.1, 0), colors, 600);
+                  volley(5, 180);
+                  hb.chime("fanfare");
+                },
+                null,
+                1.3,
+              )
+              .to(
+                bloom,
+                { strength: 0.85, duration: 1.6, ease: "power2.out" },
+                1.3,
+              )
+              .call(
+                () => {
+                  morph(shapes.heart());
+                  speed.forEach(
+                    (_, i) => (speed[i] = 0.02 + Math.random() * 0.05),
+                  );
+                  beating = true;
+                  volley(8, 320);
+                },
+                null,
+                4.6,
+              )
+              .call(() => showPayoff(false), null, 5.4);
+          }
+          if (!state.opened) {
+            state.opened = true;
+            persist();
+            hb.say(`${PIECE.name || "The user"} opened the birthday gift`);
+          }
+        };
+        document.getElementById("open").addEventListener("click", reveal);
+        document.addEventListener("keydown", (event) => {
+          if (
+            !intro.hasAttribute("data-gone") &&
+            (event.key === "Enter" || event.key === " ")
+          ) {
+            event.preventDefault();
+            reveal();
+          }
+        });
+        document.getElementById("replay").addEventListener("click", () => {
+          beating = false;
+          payoff.removeAttribute("data-shown");
+          document.getElementById("hint").removeAttribute("data-shown");
+          gsap.set(title.querySelectorAll(".char"), {
+            opacity: 0,
+            filter: "blur(14px)",
+            y: 24,
+            scale: 1.1,
+          });
+          gsap.set(sign, { opacity: 0 });
+          message.textContent = "";
+          message.removeAttribute("data-done");
+          camera.position.set(0, 0.6, 15);
+          morph(shapes.galaxy());
+          setTimeout(reveal, 900);
+        });
+
+        // A click on the night sky launches a firework exactly there.
+        const raycaster = new THREE.Raycaster();
+        const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 4);
+        canvas.addEventListener("pointerdown", (event) => {
+          if (!payoff.hasAttribute("data-shown")) return;
+          const pointer = new THREE.Vector2(
+            (event.clientX / innerWidth) * 2 - 1,
+            -(event.clientY / innerHeight) * 2 + 1,
+          );
+          raycaster.setFromCamera(pointer, camera);
+          const hit = new THREE.Vector3();
+          if (raycaster.ray.intersectPlane(plane, hit)) {
+            firework(
+              hit,
+              [colors[Math.floor(Math.random() * 3)], colors[3]],
+              260,
+            );
+            hb.chime("tap", 0.1);
+          }
+        });
+
+        // Wishes: typed, sealed, and kept in the sky as stars.
+        const wish = document.getElementById("wish");
+        const wishText = document.getElementById("wishText");
+        const wishSend = document.getElementById("wishSend");
+        const wishCount = document.getElementById("wishCount");
+        const countWishes = () => {
+          wishCount.hidden = state.wishes.length === 0;
+          wishCount.textContent = COPY.wishCount(state.wishes.length);
+        };
+        countWishes();
+        const closeWish = () => wish.removeAttribute("data-open");
+        document.getElementById("wishOpen").addEventListener("click", () => {
+          wish.setAttribute("data-open", "");
+          setTimeout(() => wishText.focus(), 200);
+        });
+        wishText.addEventListener(
+          "input",
+          () => (wishSend.disabled = !wishText.value.trim()),
+        );
+        const sealWish = () => {
+          const text = wishText.value.trim();
+          if (!text) return;
+          state.wishes.push({ text, at: Date.now() });
+          persist();
+          closeWish();
+          wishText.value = "";
+          wishSend.disabled = true;
+          const star = addWishStar(state.wishes.length - 1);
+          const end = star.geometry.attributes.position.array.slice(0, 3);
+          star.geometry.attributes.position.array.set([0, -3, 6], 0);
+          const from = { x: 0, y: -3, z: 6 };
+          gsap.to(from, {
+            x: end[0],
+            y: end[1],
+            z: end[2],
+            duration: 2.2,
+            ease: "power2.inOut",
+            onUpdate: () => {
+              star.geometry.attributes.position.array.set(
+                [from.x, from.y, from.z],
+                0,
+              );
+              star.geometry.attributes.position.needsUpdate = true;
+            },
+            onComplete: () => {
+              firework(
+                new THREE.Vector3(end[0], end[1], end[2]),
+                [colors[0], colors[3]],
+                180,
+              );
+              hb.chime("success");
+            },
+          });
+          countWishes();
+          hb.toast(COPY.kept);
+          hb.say(`${PIECE.name || "The user"} made a birthday wish: "${text}"`);
+        };
+        wishSend.addEventListener("click", sealWish);
+        wishText.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") sealWish();
+          if (event.key === "Escape") closeWish();
+        });
+
+        // ── Frame loop ────────────────────────────────────────────────────────────────────
+        const pointer = { x: 0, y: 0 };
+        addEventListener("pointermove", (event) => {
+          pointer.x = event.clientX / innerWidth - 0.5;
+          pointer.y = event.clientY / innerHeight - 0.5;
+        });
+        const resize = () => {
+          const width = innerWidth;
+          const height = innerHeight;
+          renderer.setSize(width, height, false);
+          composer.setSize(width, height);
+          bloom.resolution.set(width, height);
+          camera.aspect = width / height;
+          // Narrow screens pull the camera back so the heart and the age always fit.
+          camera.fov =
+            camera.aspect < 1.2 ? 50 * (1.2 / camera.aspect) ** 0.6 : 50;
+          camera.updateProjectionMatrix();
+        };
+        addEventListener("resize", resize);
+        resize();
+
+        const clock = new THREE.Clock();
+        const lanternPosition = lanterns.geometry.attributes.position.array;
+        const lanternAlpha = lanterns.geometry.attributes.aAlpha.array;
+        const frame = () => {
+          requestAnimationFrame(frame);
+          if (document.documentElement.dataset.visible === "false") return;
+          const delta = Math.min(clock.getDelta(), 0.05);
+          const time = clock.elapsedTime;
+          for (const object of [sky, hero, lanterns, ...wishStars.children])
+            object.material.uniforms.uTime.value = time;
+
+          for (let i = 0; i < COUNT; i += 1) {
+            const k =
+              1 -
+              Math.pow(
+                1 - Math.min(0.9, speed[i] * (reduced ? 4 : 1)),
+                delta * 60,
+              );
+            const j = i * 3;
+            current[j] +=
+              (target[j] - current[j]) * k + Math.sin(time * 0.9 + i) * 0.0016;
+            current[j + 1] +=
+              (target[j + 1] - current[j + 1]) * k +
+              Math.cos(time * 0.7 + i * 1.3) * 0.0016;
+            current[j + 2] += (target[j + 2] - current[j + 2]) * k;
+          }
+          hero.geometry.attributes.position.needsUpdate = true;
+          const beat = beating
+            ? 1 + 0.045 * Math.pow(Math.max(0, Math.sin(time * 3.1)), 14)
+            : 1;
+          heroGroup.scale.setScalar(beat);
+          heroGroup.rotation.y = beating
+            ? Math.sin(time * 0.35) * 0.35
+            : time * 0.12;
+          heroGroup.rotation.x = beating ? 0 : 0.95;
+
+          for (let i = 0; i < LANTERNS; i += 1) {
+            const j = i * 3;
+            lanternPosition[j + 1] += delta * (0.4 + (i % 7) * 0.08);
+            lanternPosition[j] += Math.sin(time * 0.5 + i) * 0.003;
+            if (lanternPosition[j + 1] > 14) lanternPosition[j + 1] = -10;
+            lanternAlpha[i] =
+              lanternsOn * (0.35 + 0.25 * Math.sin(time * 3 + i));
+          }
+          lanterns.geometry.attributes.position.needsUpdate = true;
+          lanterns.geometry.attributes.aAlpha.needsUpdate = true;
+
+          for (let b = bursts.length - 1; b >= 0; b -= 1) {
+            const burst = bursts[b];
+            const position = burst.points.geometry.attributes.position.array;
+            burst.velocities.forEach((velocity, i) => {
+              const step = delta * 60;
+              velocity.multiplyScalar(Math.pow(0.965, step));
+              velocity.y -= 0.0016 * step;
+              position[i * 3] += velocity.x * step;
+              position[i * 3 + 1] += velocity.y * step;
+              position[i * 3 + 2] += velocity.z * step;
+            });
+            burst.life -= delta * 0.45;
+            burst.points.material.uniforms.uFade.value = Math.max(
+              0,
+              burst.life,
+            );
+            burst.points.material.uniforms.uTime.value = time * 3;
+            burst.points.geometry.attributes.position.needsUpdate = true;
+            if (burst.life <= 0) {
+              scene.remove(burst.points);
+              burst.points.geometry.dispose();
+              burst.points.material.dispose();
+              bursts.splice(b, 1);
+            }
+          }
+
+          sky.rotation.y = time * 0.006;
+          camera.position.x += (pointer.x * 1.6 - camera.position.x) * 0.03;
+          camera.lookAt(0, 0.9 - pointer.y * 0.6, 0);
+          composer.render();
+        };
+        frame();
+        requestAnimationFrame(() => intro.removeAttribute("data-waiting"));
+        window.stageReady = true;
+
+        // A gift already opened goes straight to its payoff, with a way to replay.
+        if (state.opened) {
+          intro.setAttribute("data-gone", "");
+          camera.position.set(0, 0.4, 11.5);
+          current.set(shapes.heart());
+          morph(shapes.heart());
+          beating = true;
+          showPayoff(true);
+        }
+      }
+    </script>
+  </body>
+</html>

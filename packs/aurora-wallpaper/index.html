@@ -1,0 +1,228 @@
+<!doctype html>
+<!--
+  Winter Aurora: a full-screen wallpaper drawn by one fragment shader. Aurora curtains are folded
+  noise bands that drift and shimmer; three ridgelines of snow catch their light; a frozen lake
+  mirrors the sky. Snow falls in a 2D layer above. The composition keeps the upper right and the
+  centre quiet for desktop windows and widgets. Without WebGL a painted gradient stands in.
+-->
+<html lang="en" data-hb-style="custom">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Winter Aurora</title>
+    <style>
+      [data-hb-style="custom"] {
+        --hb-bg: #050a18;
+        --hb-text: #e8f4ff;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: radial-gradient(120% 80% at 30% 20%, #12335a, #050a18 70%);
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .line {
+        position: fixed;
+        left: 4vw;
+        bottom: 6vh;
+        margin: 0;
+        color: rgb(232 244 255 / 42%);
+        font: 300 clamp(14px, 1.3vw, 20px) / 1.4 var(--hb-font-serif);
+        letter-spacing: 0.18em;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="snow" aria-hidden="true"></canvas>
+    <p class="line" id="line"></p>
+    <script>
+      const PIECE = hb.piece({ lang: "en", line: "" });
+      document.documentElement.lang = PIECE.lang;
+      document.getElementById("line").textContent = PIECE.line;
+      window.pieceState = new Promise((resolve) => hb.ready(async () => resolve(await hb.store.get("aurora", { since: Date.now() }))));
+    </script>
+    <script type="module">
+      const state = await window.pieceState;
+      hb.store.set("aurora", state);
+      const reduced = hb.reduced();
+      const sky = document.getElementById("sky");
+      const gl = sky.getContext("webgl", { antialias: false, premultipliedAlpha: false });
+
+      const VERTEX = `attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`;
+      const FRAGMENT = `
+        precision highp float;
+        uniform vec2 uSize;
+        uniform float uTime;
+
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+        }
+        float fbm(vec2 p) {
+          float v = 0.0;
+          float a = 0.5;
+          for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; }
+          return v;
+        }
+        // One aurora curtain: a wavy band with vertical rays fading upward.
+        vec3 curtain(vec2 uv, float t, float offset, float height, vec3 low, vec3 high) {
+          float wave = fbm(vec2(uv.x * 1.6 + t * 0.05 + offset, t * 0.03)) * 0.35;
+          float base = height + wave + sin(uv.x * 3.0 + t * 0.1 + offset) * 0.04;
+          float d = uv.y - base;
+          float rays = 0.55 + 0.45 * noise(vec2(uv.x * 38.0 + offset, t * 0.4));
+          float body = smoothstep(-0.02, 0.0, d) * exp(-d * 5.5) * rays;
+          float edge = exp(-abs(d) * 60.0) * 0.6;
+          return mix(low, high, clamp(d * 3.0, 0.0, 1.0)) * (body + edge);
+        }
+        // Peaked ridgelines: folded noise gives sharp summits instead of rolling hills.
+        float ridge(float x, float base, float amp, float freq, float seed) {
+          float n = fbm(vec2(x * freq + seed, seed * 0.37));
+          float fold = 1.0 - abs(noise(vec2(x * freq * 2.2 + seed, 1.0)) * 2.0 - 1.0);
+          return base + amp * (n * 0.8 + fold * fold * 0.55 - 0.45);
+        }
+        vec3 skyColor(vec2 uv, float t) {
+          vec3 col = mix(vec3(0.03, 0.07, 0.15), vec3(0.01, 0.015, 0.045), smoothstep(0.3, 1.0, uv.y));
+          float star = step(0.9975, hash(floor(uv * uSize / 2.0))) * (0.5 + 0.5 * sin(t * 2.0 + hash(floor(uv * 300.0)) * 6.28));
+          col += star * smoothstep(0.45, 0.85, uv.y) * 0.8;
+          vec2 a = vec2(uv.x * uSize.x / uSize.y, uv.y);
+          col += curtain(a, t, 0.0, 0.6, vec3(0.1, 0.95, 0.55), vec3(0.45, 0.25, 0.9)) * 0.85;
+          col += curtain(a + vec2(0.7, 0.0), t * 0.8, 3.1, 0.72, vec3(0.2, 0.8, 0.7), vec3(0.8, 0.3, 0.7)) * 0.45;
+          // A faint green airglow along the horizon.
+          col += vec3(0.05, 0.25, 0.18) * exp(-abs(uv.y - 0.42) * 9.0) * 0.6;
+          return col;
+        }
+        vec3 mountains(vec3 col, vec2 uv, float lake) {
+          vec3 lit = vec3(0.55, 0.85, 0.75);
+          float r1 = ridge(uv.x, 0.44, 0.2, 2.0, 1.0);
+          float r2 = ridge(uv.x, 0.36, 0.16, 3.0, 7.0);
+          if (uv.y < r1) {
+            float snow = smoothstep(r1 - 0.06, r1 - 0.005, uv.y);
+            col = mix(vec3(0.06, 0.09, 0.15), lit * 0.55, snow * 0.7);
+          }
+          if (uv.y < r2) {
+            float snow = smoothstep(r2 - 0.08, r2 - 0.004, uv.y);
+            float facet = noise(vec2(uv.x * 60.0, uv.y * 8.0));
+            col = mix(vec3(0.04, 0.06, 0.1), mix(vec3(0.7, 0.82, 0.9), lit, 0.35), snow * (0.55 + facet * 0.35));
+          }
+          return col;
+        }
+        void main() {
+          vec2 uv = gl_FragCoord.xy / uSize;
+          float t = uTime;
+          float lake = 0.24;
+          vec3 col;
+          if (uv.y < lake) {
+            // The frozen lake mirrors sky and mountains, smeared by ripples in the ice.
+            vec2 m = vec2(uv.x + (noise(vec2(uv.x * 40.0, uv.y * 160.0)) - 0.5) * 0.006, 2.0 * lake - uv.y + 0.12 * (lake - uv.y));
+            col = mountains(skyColor(m, t), m, lake) * 0.5 + vec3(0.015, 0.03, 0.05);
+            col += vec3(0.6, 0.8, 1.0) * pow(noise(vec2(uv.x * 220.0, uv.y * 30.0)), 14.0) * 0.2;
+            col = mix(col, vec3(0.03, 0.05, 0.09), smoothstep(lake, 0.0, uv.y) * 0.5);
+          } else {
+            col = mountains(skyColor(uv, t), uv, lake);
+          }
+          // Vignette and film grain keep it soft behind windows.
+          col *= 1.0 - 0.35 * length((uv - vec2(0.5, 0.6)) * vec2(0.9, 1.2));
+          col += (hash(uv * uSize + t) - 0.5) * 0.012;
+          gl_FragColor = vec4(pow(col, vec3(0.92)), 1.0);
+        }`;
+
+      let program = null;
+      if (gl) {
+        const compile = (type, text) => {
+          const shader = gl.createShader(type);
+          gl.shaderSource(shader, text);
+          gl.compileShader(shader);
+          if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+          return shader;
+        };
+        try {
+          program = gl.createProgram();
+          gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX));
+          gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT));
+          gl.linkProgram(program);
+          gl.useProgram(program);
+          const buffer = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+          const location = gl.getAttribLocation(program, "p");
+          gl.enableVertexAttribArray(location);
+          gl.vertexAttribPointer(location, 2, gl.FLOAT, false, 0, 0);
+        } catch (error) {
+          console.warn("aurora shader unavailable", error);
+          program = null;
+        }
+      }
+      const uSize = program && gl.getUniformLocation(program, "uSize");
+      const uTime = program && gl.getUniformLocation(program, "uTime");
+
+      // Snow: a light 2D layer, slower and sparser at small sizes.
+      const snow = document.getElementById("snow");
+      const context = snow.getContext("2d");
+      let flakes = [];
+      const fit = () => {
+        // The shader renders at reduced resolution: it is soft by design and runs all day.
+        const scale = Math.min(devicePixelRatio, 1) * 0.6;
+        sky.width = Math.round(innerWidth * scale);
+        sky.height = Math.round(innerHeight * scale);
+        if (program) gl.viewport(0, 0, sky.width, sky.height);
+        const ratio = Math.min(devicePixelRatio, 2);
+        snow.width = innerWidth * ratio;
+        snow.height = innerHeight * ratio;
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        const count = Math.round((innerWidth * innerHeight) / 9000);
+        flakes = Array.from({ length: count }, () => ({
+          x: Math.random() * innerWidth,
+          y: Math.random() * innerHeight,
+          r: 0.5 + Math.random() * 1.8,
+          speed: 0.15 + Math.random() * 0.5,
+          sway: Math.random() * 6.28,
+        }));
+      };
+      addEventListener("resize", fit);
+      fit();
+
+      // ~30 fps is plenty for a wallpaper; nothing draws while it is hidden.
+      let last = 0;
+      const frame = (time) => {
+        requestAnimationFrame(frame);
+        if (document.documentElement.dataset.visible === "false" || document.hidden) return;
+        if (time - last < 33) return;
+        last = time;
+        const t = reduced ? 20 : time / 1000;
+        if (program) {
+          gl.uniform2f(uSize, sky.width, sky.height);
+          gl.uniform1f(uTime, t);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+        }
+        context.clearRect(0, 0, innerWidth, innerHeight);
+        if (reduced) return;
+        context.fillStyle = "rgb(235 245 255 / 70%)";
+        for (const flake of flakes) {
+          flake.y += flake.speed;
+          flake.x += Math.sin(t * 0.6 + flake.sway) * 0.25;
+          if (flake.y > innerHeight + 4) {
+            flake.y = -4;
+            flake.x = Math.random() * innerWidth;
+          }
+          context.beginPath();
+          context.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+          context.fill();
+        }
+      };
+      requestAnimationFrame(frame);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+{
+  "slots": { "lang": "en", "name": "Lin", "message": "This year you learned to say no to the wrong things. Next year, more yes to the right ones. I'll be here for all of it.", "from": "Momo", "year": 2026, "occasion": "new-year" },
+  "preview": { "wait": 800, "click": ["#open"], "after": 6500 }
+}

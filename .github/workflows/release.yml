@@ -1,0 +1,38 @@
+# Publishes the signed gallery. Push a tag (v2026.12.04) to release; the app reads the
+# release's assets and the jsDelivr mirror of the dist branch.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/check.mjs --network
+      - run: node scripts/build.mjs --require-signature
+        env:
+          GALLERY_SIGNING_KEY: ${{ secrets.GALLERY_SIGNING_KEY }}
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "Gallery $GITHUB_REF_NAME" --notes "Signed gallery index and pack bundles."
+      - name: Mirror dist to the dist branch (served by jsDelivr)
+        run: |
+          cd dist
+          git init -q -b dist
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Gallery $GITHUB_REF_NAME"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dist
+          curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@dist/gallery-index.json" || true
+          curl -fsS "https://purge.jsdelivr.net/gh/${{ github.repository }}@dist/gallery-index.sig" || true

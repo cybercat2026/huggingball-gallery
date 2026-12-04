@@ -1,0 +1,296 @@
+<!doctype html>
+<!--
+  Friday Sunset: a desktop window onto a low-poly coast. The sun sinks in step with the hours
+  left until clock-out (from work.end); the sky warms from gold to rose. At clock-out the sky
+  turns to night, stars come out, a lighthouse lights up and the companion's note appears.
+  Click the sun to see the countdown; click the sea at night to skip a stone.
+-->
+<html lang="en" data-hb-style="custom">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Friday Sunset</title>
+    <style>
+      [data-hb-style="custom"] {
+        --hb-bg: transparent;
+        --hb-text: #fff8ee;
+        --hb-text-2: rgb(255 248 238 / 78%);
+        --hb-font-display: var(--hb-font-rounded);
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: transparent;
+      }
+      .window {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        border-radius: 22px;
+        background: linear-gradient(180deg, var(--sky-top), var(--sky-mid) 58%, var(--sky-low));
+        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%);
+        transition: background 2s ease;
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .label {
+        position: absolute;
+        left: 18px;
+        top: 14px;
+        right: 18px;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        color: var(--hb-text);
+        font-family: var(--hb-font-rounded);
+        text-shadow: 0 1px 8px rgb(60 20 40 / 35%);
+        pointer-events: none;
+      }
+      .label b {
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+      }
+      .label span {
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        opacity: 0.85;
+      }
+      .note {
+        position: absolute;
+        left: 18px;
+        right: 18px;
+        bottom: 16px;
+        margin: 0;
+        color: var(--hb-text);
+        font: 600 14px/1.45 var(--hb-font-rounded);
+        text-shadow: 0 1px 10px rgb(10 10 40 / 60%);
+        opacity: 0;
+        transform: translateY(8px);
+        transition:
+          opacity 1.4s ease 0.6s,
+          transform 1.4s ease 0.6s;
+        pointer-events: none;
+      }
+      body[data-weekend] .note {
+        opacity: 1;
+        transform: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="window" id="window">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div class="label"><b id="title"></b><span id="left"></span></div>
+      <p class="note" id="note"></p>
+    </div>
+    <script>
+      const PIECE = hb.piece({ lang: "en", end: "18:00", name: "", note: "" });
+      const COPY = hb.local({
+        "zh-CN": { title: "周五", weekend: (n) => (n ? `${n}，周末快乐` : "周末快乐"), left: (h, m) => `还有 ${h} 小时 ${m} 分`, note: "这两天，什么都不用赶。" },
+        en: { title: "Friday", weekend: (n) => (n ? `Happy weekend, ${n}` : "Happy weekend"), left: (h, m) => `${h}h ${m}m to go`, note: "Nothing to rush for two whole days." },
+        ja: { title: "金曜日", weekend: (n) => (n ? `${n}、よい週末を` : "よい週末を"), left: (h, m) => `あと ${h}時間${m}分`, note: "二日間、何も急がなくていい。" },
+        ko: { title: "금요일", weekend: (n) => (n ? `${n}, 즐거운 주말` : "즐거운 주말"), left: (h, m) => `${h}시간 ${m}분 남음`, note: "이틀 동안은 아무것도 서두르지 않아도 돼요." },
+        de: { title: "Freitag", weekend: (n) => (n ? `Schönes Wochenende, ${n}` : "Schönes Wochenende"), left: (h, m) => `noch ${h} h ${m} min`, note: "Zwei Tage lang musst du nichts eilen." },
+        fr: { title: "Vendredi", weekend: (n) => (n ? `Bon week-end, ${n}` : "Bon week-end"), left: (h, m) => `encore ${h} h ${m}`, note: "Deux jours entiers sans rien presser." },
+        es: { title: "Viernes", weekend: (n) => (n ? `Feliz finde, ${n}` : "Feliz finde"), left: (h, m) => `faltan ${h} h ${m} min`, note: "Dos días enteros sin prisa." },
+      });
+      document.documentElement.lang = PIECE.lang;
+      const [endHour, endMinute] = String(PIECE.end || "18:00").split(":").map(Number);
+      // The sun starts its descent four hours before clock-out.
+      const SPAN = 4 * 60;
+      const minutesLeft = () => {
+        const now = new Date();
+        const end = new Date(now);
+        end.setHours(endHour || 18, endMinute || 0, 0, 0);
+        return Math.round((end - now) / 60000);
+      };
+      window.pieceState = new Promise((resolve) => hb.ready(async () => resolve(await hb.store.get("friday", { stones: 0, seen: "" }))));
+    </script>
+    <script type="module">
+      const state = await window.pieceState;
+      const reduced = hb.reduced();
+      const body = document.body;
+      const sky = document.getElementById("window");
+      const canvas = document.getElementById("scene");
+      const context = canvas.getContext("2d");
+      let width = 0;
+      let height = 0;
+      const fit = () => {
+        const ratio = Math.min(devicePixelRatio, 2);
+        width = canvas.clientWidth;
+        height = canvas.clientHeight;
+        canvas.width = width * ratio;
+        canvas.height = height * ratio;
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      };
+      addEventListener("resize", fit);
+      fit();
+
+      // Gold afternoon → rose dusk → indigo night.
+      const STOPS = [
+        { at: 0, top: [96, 160, 220], mid: [255, 205, 130], low: [255, 168, 96] },
+        { at: 0.7, top: [92, 82, 160], mid: [255, 128, 110], low: [255, 96, 84] },
+        { at: 1, top: [18, 22, 58], mid: [52, 40, 96], low: [120, 64, 110] },
+      ];
+      const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+      const skyAt = (p) => {
+        const i = p < STOPS[1].at ? 0 : 1;
+        const a = STOPS[i];
+        const b = STOPS[i + 1];
+        const t = Math.min(1, Math.max(0, (p - a.at) / (b.at - a.at)));
+        return { top: mix(a.top, b.top, t), mid: mix(a.mid, b.mid, t), low: mix(a.low, b.low, t) };
+      };
+      const rgb = (c) => `rgb(${c.join(" ")})`;
+
+      let seed = 7;
+      const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const stars = Array.from({ length: 70 }, () => ({ x: random(), y: random() * 0.55, r: random() * 1.2 + 0.3, t: random() * 6 }));
+      const ripples = [];
+      let progress = 0;
+
+      const hills = (base, amp, freq, color, phase) => {
+        context.fillStyle = color;
+        context.beginPath();
+        context.moveTo(0, height);
+        for (let x = 0; x <= width; x += 24) context.lineTo(x, base + Math.sin(x * freq + phase) * amp + Math.sin(x * freq * 2.7) * amp * 0.3);
+        context.lineTo(width, height);
+        context.fill();
+      };
+      const draw = (time) => {
+        context.clearRect(0, 0, width, height);
+        const horizon = height * 0.68;
+        const night = Math.max(0, (progress - 0.85) / 0.15);
+        // Stars
+        for (const s of stars) {
+          context.globalAlpha = night * (0.5 + Math.sin(time / 900 + s.t) * 0.5);
+          context.fillStyle = "#fff";
+          context.beginPath();
+          context.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+          context.fill();
+        }
+        context.globalAlpha = 1;
+        // Sun sinking into the sea
+        const sunX = width * 0.66;
+        const sunY = horizon - 70 + progress * 96;
+        const glow = context.createRadialGradient(sunX, sunY, 4, sunX, sunY, 90);
+        glow.addColorStop(0, `rgb(255 236 170 / ${0.9 * (1 - night)})`);
+        glow.addColorStop(1, "rgb(255 180 120 / 0)");
+        context.fillStyle = glow;
+        context.fillRect(0, 0, width, horizon);
+        context.fillStyle = `rgb(255 ${Math.round(226 - progress * 90)} ${Math.round(150 - progress * 70)} / ${1 - night})`;
+        context.beginPath();
+        context.arc(sunX, sunY, 26, 0, Math.PI * 2);
+        context.fill();
+        // Moon at night
+        if (night > 0) {
+          context.globalAlpha = night;
+          context.fillStyle = "#fdf3d8";
+          context.beginPath();
+          context.arc(width * 0.2, height * 0.26, 13, 0, Math.PI * 2);
+          context.fill();
+          context.fillStyle = rgb(skyAt(progress).top);
+          context.beginPath();
+          context.arc(width * 0.2 + 6, height * 0.26 - 4, 12, 0, Math.PI * 2);
+          context.fill();
+          context.globalAlpha = 1;
+        }
+        // Distant headland and lighthouse
+        hills(horizon - 18, 10, 0.012, `rgb(${mix([120, 70, 110], [24, 22, 52], progress).join(" ")})`, 1.2);
+        const lx = width * 0.14;
+        context.fillStyle = `rgb(${mix([250, 240, 230], [60, 56, 90], progress).join(" ")})`;
+        context.fillRect(lx - 4, horizon - 52, 8, 34);
+        context.fillStyle = "#c8324a";
+        context.fillRect(lx - 4, horizon - 42, 8, 6);
+        if (night > 0) {
+          const sweep = Math.sin(time / 1400) * 0.5;
+          context.fillStyle = `rgb(255 240 190 / ${0.22 * night})`;
+          context.beginPath();
+          context.moveTo(lx, horizon - 50);
+          context.lineTo(lx + 160, horizon - 66 + sweep * 60);
+          context.lineTo(lx + 160, horizon - 40 + sweep * 60);
+          context.fill();
+          context.fillStyle = `rgb(255 240 190 / ${night})`;
+          context.beginPath();
+          context.arc(lx, horizon - 50, 3.5, 0, Math.PI * 2);
+          context.fill();
+        }
+        // Sea with the sun's path
+        const sea = context.createLinearGradient(0, horizon, 0, height);
+        sea.addColorStop(0, `rgb(${mix([255, 170, 120], [40, 36, 80], progress).join(" ")})`);
+        sea.addColorStop(1, `rgb(${mix([90, 110, 170], [12, 14, 40], progress).join(" ")})`);
+        context.fillStyle = sea;
+        context.fillRect(0, horizon, width, height - horizon);
+        for (let i = 0; i < 14; i += 1) {
+          const y = horizon + 6 + i * 6;
+          const w = 30 + i * 6 + Math.sin(time / 600 + i) * 6;
+          context.fillStyle = night ? `rgb(253 243 216 / ${0.16 * night})` : `rgb(255 230 170 / ${0.55 - i * 0.03})`;
+          context.fillRect((night ? width * 0.2 : sunX) - w / 2, y, w, 1.6);
+        }
+        for (let i = ripples.length - 1; i >= 0; i -= 1) {
+          const r = ripples[i];
+          r.age += 1;
+          if (r.age > 90) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          context.strokeStyle = `rgb(255 255 255 / ${0.5 * (1 - r.age / 90)})`;
+          context.beginPath();
+          context.ellipse(r.x, r.y, r.age * 0.7, r.age * 0.18, 0, 0, Math.PI * 2);
+          context.stroke();
+        }
+        // Near rocks
+        hills(height - 14, 8, 0.03, `rgb(${mix([70, 40, 60], [8, 8, 24], progress).join(" ")})`, 0.3);
+      };
+
+      const update = () => {
+        const left = minutesLeft();
+        progress = Math.min(1, Math.max(0, 1 - left / SPAN));
+        const colors = skyAt(progress);
+        sky.style.setProperty("--sky-top", rgb(colors.top));
+        sky.style.setProperty("--sky-mid", rgb(colors.mid));
+        sky.style.setProperty("--sky-low", rgb(colors.low));
+        const weekend = left <= 0;
+        document.getElementById("title").textContent = weekend ? COPY.weekend(PIECE.name) : COPY.title;
+        document.getElementById("left").textContent = weekend ? "" : COPY.left(Math.floor(left / 60), left % 60);
+        if (weekend && !body.hasAttribute("data-weekend")) {
+          body.setAttribute("data-weekend", "");
+          const today = new Date().toDateString();
+          if (state.seen !== today) {
+            state.seen = today;
+            hb.store.set("friday", state);
+            hb.chime("magic", 0.12);
+            hb.say(`${PIECE.name || "The user"}'s Friday Sunset widget reached clock-out: the weekend has started`);
+          }
+        }
+      };
+      document.getElementById("note").textContent = PIECE.note || COPY.note;
+      update();
+      setInterval(update, 30_000);
+
+      canvas.addEventListener("click", (event) => {
+        const box = canvas.getBoundingClientRect();
+        const y = event.clientY - box.top;
+        if (y > height * 0.7) {
+          ripples.push({ x: event.clientX - box.left, y, age: 0 });
+          state.stones += 1;
+          hb.store.set("friday", state);
+          hb.chime("tap", 0.08);
+        } else hb.toast(COPY.left(Math.max(0, Math.floor(minutesLeft() / 60)), Math.max(0, minutesLeft() % 60)));
+      });
+
+      const loop = (time) => {
+        requestAnimationFrame(loop);
+        if (document.documentElement.dataset.visible === "false") return;
+        draw(reduced ? 0 : time);
+      };
+      requestAnimationFrame(loop);
+    </script>
+  </body>
+</html>

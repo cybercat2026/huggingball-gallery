@@ -1,0 +1,86 @@
+{
+  "id": "spring-festival",
+  "version": "1.0.0",
+  "sdk": 1,
+  "surface": "stage",
+  "title": "Spring Festival Paper-cut",
+  "about": "A lacquered door swings open onto a layered red paper-cut town with lanterns, couplets and plum blossom; turn the 福 upside down, catch red envelopes full of blessings and set off a string of firecrackers.",
+  "locales": {
+    "zh-CN": {
+      "title": "新春剪纸",
+      "about": "推开朱漆大门，是一座层层叠叠的红色剪纸小城：灯笼、春联、梅花；把福字倒过来，接住装满祝福的红包，再点一串鞭炮。"
+    },
+    "ja": {
+      "title": "春節の切り絵",
+      "about": "朱塗りの扉が開くと、提灯と春聯と梅の赤い切り絵の町。福を逆さにし、祝福入りの紅包を受け止め、爆竹を鳴らそう。"
+    },
+    "ko": {
+      "title": "춘절 전지",
+      "about": "붉은 대문이 열리면 등롱과 춘련, 매화가 있는 붉은 전지 마을. 福를 거꾸로 돌리고 덕담 홍바오를 잡고 폭죽을 터뜨려요."
+    },
+    "de": {
+      "title": "Frühlingsfest-Scherenschnitt",
+      "about": "Ein Lacktor öffnet sich zu einer roten Scherenschnitt-Stadt mit Laternen und Pflaumenblüten; dreh das 福 um, fang rote Umschläge, zünde Böller."
+    },
+    "fr": {
+      "title": "Papier découpé du Nouvel An chinois",
+      "about": "Une porte laquée s'ouvre sur une ville de papier rouge découpé ; retourne le 福, attrape des enveloppes rouges et allume les pétards."
+    },
+    "es": {
+      "title": "Papel recortado de Año Nuevo chino",
+      "about": "Una puerta lacada se abre a un pueblo de papel rojo recortado; gira el 福, atrapa sobres rojos con bendiciones y enciende petardos."
+    }
+  },
+  "occasions": [
+    "spring-festival"
+  ],
+  "regions": [
+    "CN"
+  ],
+  "art": "custom",
+  "slots": {
+    "lang": {
+      "type": "text",
+      "from": "host",
+      "host": "user.language",
+      "max": 16
+    },
+    "name": {
+      "type": "text",
+      "from": "ai",
+      "max": 24,
+      "about": "What you call the user, as it should appear in the greeting. Leave empty if you do not know."
+    },
+    "message": {
+      "type": "text",
+      "from": "ai",
+      "max": 160,
+      "about": "Your Spring Festival message in their language: one or two warm sentences tied to their year and the year ahead."
+    },
+    "from": {
+      "type": "text",
+      "from": "host",
+      "host": "character.name",
+      "max": 40
+    },
+    "year": {
+      "type": "number",
+      "from": "host",
+      "host": "date.year"
+    },
+    "couplet": {
+      "type": "list",
+      "from": "ai",
+      "items": 2,
+      "max": 9,
+      "about": "Optional: a spring couplet written for them, two lines of equal length (up to 9 characters each, Chinese ideally), shown on the door posts."
+    },
+    "blessings": {
+      "type": "list",
+      "from": "ai",
+      "items": 8,
+      "max": 28,
+      "about": "Optional: short personal blessings hidden in the red envelopes, in their language, each about something real in their life."
+    }
+  }
+}
