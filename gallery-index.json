@@ -1,0 +1,854 @@
+{
+  "format": 1,
+  "generatedAt": "2026-12-04T15:32:34.305Z",
+  "occasions": [
+    {
+      "id": "new-year",
+      "title": "New Year's Day",
+      "locales": {
+        "zh-CN": "元旦",
+        "ja": "元日",
+        "ko": "새해 첫날",
+        "de": "Neujahr",
+        "fr": "Jour de l'An",
+        "es": "Año Nuevo"
+      },
+      "rule": {
+        "date": "01-01"
+      },
+      "stage": true
+    },
+    {
+      "id": "valentines-day",
+      "title": "Valentine's Day",
+      "locales": {
+        "zh-CN": "情人节",
+        "ja": "バレンタインデー",
+        "ko": "밸런타인데이",
+        "de": "Valentinstag",
+        "fr": "Saint-Valentin",
+        "es": "San Valentín"
+      },
+      "rule": {
+        "date": "02-14"
+      },
+      "stage": true
+    },
+    {
+      "id": "april-fools",
+      "title": "April Fools' Day",
+      "locales": {
+        "zh-CN": "愚人节",
+        "ja": "エイプリルフール",
+        "ko": "만우절",
+        "de": "Aprilscherz-Tag",
+        "fr": "Poisson d'avril",
+        "es": "Día de los Inocentes de abril"
+      },
+      "rule": {
+        "date": "04-01"
+      },
+      "stage": true
+    },
+    {
+      "id": "labor-day",
+      "title": "Labor Day",
+      "locales": {
+        "zh-CN": "劳动节",
+        "ja": "メーデー",
+        "ko": "노동절",
+        "de": "Tag der Arbeit",
+        "fr": "Fête du Travail",
+        "es": "Día del Trabajo"
+      },
+      "rule": {
+        "date": "05-01"
+      },
+      "stage": true
+    },
+    {
+      "id": "childrens-day",
+      "title": "Children's Day",
+      "locales": {
+        "zh-CN": "儿童节",
+        "ja": "こどもの日",
+        "ko": "어린이날",
+        "de": "Kindertag",
+        "fr": "Journée des enfants",
+        "es": "Día del Niño"
+      },
+      "rule": {
+        "date": "06-01"
+      },
+      "preferredRegions": [
+        "CN"
+      ],
+      "stage": true
+    },
+    {
+      "id": "programmers-day",
+      "title": "1024 Programmers' Day",
+      "locales": {
+        "zh-CN": "1024 程序员节",
+        "ja": "1024 プログラマーの日",
+        "ko": "1024 프로그래머의 날",
+        "de": "1024 Tag der Programmierer",
+        "fr": "1024 Journée des programmeurs",
+        "es": "1024 Día del Programador"
+      },
+      "rule": {
+        "date": "10-24"
+      },
+      "stage": true
+    },
+    {
+      "id": "halloween",
+      "title": "Halloween",
+      "locales": {
+        "zh-CN": "万圣节",
+        "ja": "ハロウィン",
+        "ko": "핼러윈",
+        "de": "Halloween",
+        "fr": "Halloween",
+        "es": "Halloween"
+      },
+      "rule": {
+        "date": "10-31"
+      },
+      "stage": true
+    },
+    {
+      "id": "christmas-eve",
+      "title": "Christmas Eve",
+      "locales": {
+        "zh-CN": "平安夜",
+        "ja": "クリスマスイブ",
+        "ko": "크리스마스이브",
+        "de": "Heiligabend",
+        "fr": "Réveillon de Noël",
+        "es": "Nochebuena"
+      },
+      "rule": {
+        "date": "12-24"
+      },
+      "stage": true
+    },
+    {
+      "id": "christmas",
+      "title": "Christmas",
+      "locales": {
+        "zh-CN": "圣诞节",
+        "ja": "クリスマス",
+        "ko": "크리스마스",
+        "de": "Weihnachten",
+        "fr": "Noël",
+        "es": "Navidad"
+      },
+      "rule": {
+        "date": "12-25"
+      },
+      "stage": true
+    },
+    {
+      "id": "new-years-eve",
+      "title": "New Year's Eve",
+      "locales": {
+        "zh-CN": "跨年夜",
+        "ja": "大晦日",
+        "ko": "새해 전야",
+        "de": "Silvester",
+        "fr": "Saint-Sylvestre",
+        "es": "Nochevieja"
+      },
+      "rule": {
+        "date": "12-31"
+      },
+      "stage": true
+    },
+    {
+      "id": "spring-festival",
+      "title": "Spring Festival",
+      "locales": {
+        "zh-CN": "春节",
+        "ja": "春節",
+        "ko": "춘절",
+        "de": "Frühlingsfest",
+        "fr": "Fête du Printemps",
+        "es": "Fiesta de la Primavera"
+      },
+      "rule": {
+        "holiday": [
+          "spring festival",
+          "chinese new year",
+          "lunar new year",
+          "春节"
+        ]
+      },
+      "regions": [
+        "CN"
+      ],
+      "stage": true
+    },
+    {
+      "id": "mid-autumn",
+      "title": "Mid-Autumn Festival",
+      "locales": {
+        "zh-CN": "中秋节",
+        "ja": "中秋節",
+        "ko": "중추절",
+        "de": "Mondfest",
+        "fr": "Fête de la mi-automne",
+        "es": "Festival del Medio Otoño"
+      },
+      "rule": {
+        "holiday": [
+          "mid-autumn",
+          "中秋"
+        ]
+      },
+      "regions": [
+        "CN"
+      ],
+      "stage": true
+    },
+    {
+      "id": "public-holiday",
+      "title": "Public holiday",
+      "locales": {
+        "zh-CN": "法定节假日",
+        "ja": "祝日",
+        "ko": "공휴일",
+        "de": "Feiertag",
+        "fr": "Jour férié",
+        "es": "Día festivo"
+      },
+      "rule": {
+        "dayKind": "holiday"
+      },
+      "stage": true
+    },
+    {
+      "id": "makeup-workday",
+      "title": "Make-up workday",
+      "locales": {
+        "zh-CN": "调休补班日",
+        "ja": "振替出勤日",
+        "ko": "대체 근무일",
+        "de": "Nachholarbeitstag",
+        "fr": "Jour de travail compensé",
+        "es": "Día laborable de recuperación"
+      },
+      "rule": {
+        "dayKind": "makeup"
+      },
+      "regions": [
+        "CN"
+      ],
+      "stage": false
+    },
+    {
+      "id": "friday-evening",
+      "title": "Friday evening",
+      "locales": {
+        "zh-CN": "周五傍晚",
+        "ja": "金曜の夕方",
+        "ko": "금요일 저녁",
+        "de": "Freitagabend",
+        "fr": "Vendredi soir",
+        "es": "Viernes por la tarde"
+      },
+      "rule": {
+        "weekday": "fri",
+        "after": "16:00"
+      },
+      "stage": false
+    },
+    {
+      "id": "payday",
+      "title": "Payday",
+      "locales": {
+        "zh-CN": "发薪日",
+        "ja": "給料日",
+        "ko": "월급날",
+        "de": "Zahltag",
+        "fr": "Jour de paie",
+        "es": "Día de pago"
+      },
+      "rule": {
+        "signal": "official.realtime-salary:salary.payday",
+        "calendar": [
+          "payday",
+          "发薪",
+          "发工资"
+        ]
+      },
+      "stage": true
+    },
+    {
+      "id": "birthday",
+      "title": "Birthday",
+      "locales": {
+        "zh-CN": "生日",
+        "ja": "誕生日",
+        "ko": "생일",
+        "de": "Geburtstag",
+        "fr": "Anniversaire",
+        "es": "Cumpleaños"
+      },
+      "rule": {
+        "signal": "official.time:anniversary.today",
+        "match": [
+          "birthday",
+          "生日",
+          "誕生日",
+          "생일"
+        ],
+        "calendar": [
+          "birthday",
+          "生日",
+          "誕生日",
+          "생일"
+        ]
+      },
+      "stage": true
+    },
+    {
+      "id": "anniversary",
+      "title": "Anniversary",
+      "locales": {
+        "zh-CN": "纪念日",
+        "ja": "記念日",
+        "ko": "기념일",
+        "de": "Jahrestag",
+        "fr": "Anniversaire de couple",
+        "es": "Aniversario"
+      },
+      "rule": {
+        "signal": "official.time:anniversary.today",
+        "calendar": [
+          "anniversary",
+          "纪念日",
+          "記念日",
+          "기념일"
+        ]
+      },
+      "stage": true
+    },
+    {
+      "id": "launch-day",
+      "title": "Launch day",
+      "locales": {
+        "zh-CN": "上线日",
+        "ja": "リリース日",
+        "ko": "출시일",
+        "de": "Launch-Tag",
+        "fr": "Jour de lancement",
+        "es": "Día de lanzamiento"
+      },
+      "rule": {
+        "calendar": [
+          "launch",
+          "release",
+          "上线",
+          "发版",
+          "答辩",
+          "defense"
+        ]
+      },
+      "stage": true
+    },
+    {
+      "id": "trip-day",
+      "title": "Trip day",
+      "locales": {
+        "zh-CN": "出发日",
+        "ja": "出発の日",
+        "ko": "여행 출발일",
+        "de": "Reisetag",
+        "fr": "Jour du départ",
+        "es": "Día de viaje"
+      },
+      "rule": {
+        "calendar": [
+          "vacation",
+          "trip",
+          "旅行",
+          "出发",
+          "度假"
+        ]
+      },
+      "stage": true
+    },
+    {
+      "id": "bond-milestone",
+      "title": "Days together",
+      "locales": {
+        "zh-CN": "相伴纪念日",
+        "ja": "一緒に過ごした記念日",
+        "ko": "함께한 기념일",
+        "de": "Gemeinsame Tage",
+        "fr": "Jours ensemble",
+        "es": "Días juntos"
+      },
+      "rule": {
+        "bondDays": [
+          7,
+          30,
+          100,
+          200,
+          365,
+          520,
+          730,
+          1000
+        ]
+      },
+      "stage": true
+    }
+  ],
+  "packs": [
+    {
+      "id": "aurora-wallpaper",
+      "version": "1.0.0",
+      "sdk": 1,
+      "surface": "wallpaper",
+      "title": "Winter Aurora",
+      "about": "A living wallpaper: green and violet aurora curtains ripple over snowy ridges and a frozen lake, with slow snowfall; calm enough to sit behind windows all day.",
+      "locales": {
+        "zh-CN": {
+          "title": "冬夜极光",
+          "about": "会动的壁纸：绿紫色极光在雪山和冰湖上缓缓飘动，细雪慢慢落下，安静得可以整天待在窗口后面。"
+        },
+        "ja": {
+          "title": "冬のオーロラ",
+          "about": "雪の稜線と凍った湖の上で緑と紫のオーロラが揺れる動く壁紙。静かで一日中背景にできます。"
+        },
+        "ko": {
+          "title": "겨울 오로라",
+          "about": "눈 덮인 능선과 얼어붙은 호수 위로 초록·보라 오로라가 일렁이는 움직이는 배경화면."
+        },
+        "de": {
+          "title": "Winterpolarlicht",
+          "about": "Ein lebendes Hintergrundbild: Polarlichter wogen über verschneiten Graten und einem gefrorenen See, ruhig genug für den ganzen Tag."
+        },
+        "fr": {
+          "title": "Aurore d'hiver",
+          "about": "Un fond d'écran vivant : des aurores ondulent au-dessus de crêtes enneigées et d'un lac gelé, assez calme pour toute la journée."
+        },
+        "es": {
+          "title": "Aurora de invierno",
+          "about": "Un fondo vivo: auroras verdes y violetas ondulan sobre crestas nevadas y un lago helado, tranquilo para todo el día."
+        }
+      },
+      "occasions": [],
+      "art": "custom",
+      "slots": {
+        "lang": {
+          "type": "text",
+          "from": "host",
+          "host": "user.language",
+          "max": 16
+        },
+        "line": {
+          "type": "text",
+          "from": "ai",
+          "max": 60,
+          "about": "Optional: a very short line for the user, in their language, written faintly into the lower left corner. Leave empty for a clean wallpaper."
+        }
+      },
+      "bundle": "aurora-wallpaper-1.0.0.json",
+      "sha256": "08e48a19979442ec54fd2e417a07dc7eb8f18b1b51e820d4703bb04a03da3933",
+      "bytes": 11961
+    },
+    {
+      "id": "birthday",
+      "version": "1.0.0",
+      "sdk": 1,
+      "surface": "stage",
+      "title": "Birthday Stage",
+      "about": "A particle galaxy collapses into a star, bursts into their age and blooms into a beating heart, with fireworks, lanterns and wishes that become stars.",
+      "locales": {
+        "zh-CN": {
+          "title": "生日舞台",
+          "about": "粒子星系坍缩成一颗星，炸开成年龄数字，再绽放成跳动的心，烟花、孔明灯，愿望会变成星星留下。"
+        },
+        "ja": {
+          "title": "バースデーステージ",
+          "about": "粒子の銀河が星になり、年齢の数字にはじけ、鼓動するハートに。花火と灯籠、願いは星になって残ります。"
+        },
+        "ko": {
+          "title": "생일 무대",
+          "about": "입자 은하가 별로 모였다가 나이 숫자로 터지고 뛰는 하트가 됩니다. 불꽃과 등불, 소원은 별로 남아요."
+        },
+        "de": {
+          "title": "Geburtstagsbühne",
+          "about": "Eine Partikelgalaxie wird zum Stern, zerplatzt zum Alter und erblüht zum schlagenden Herzen, mit Feuerwerk und Wunschsternen."
+        },
+        "fr": {
+          "title": "Scène d'anniversaire",
+          "about": "Une galaxie de particules devient étoile, éclate en âge puis en cœur battant, avec feux d'artifice et vœux étoilés."
+        },
+        "es": {
+          "title": "Escenario de cumpleaños",
+          "about": "Una galaxia de partículas se vuelve estrella, estalla en la edad y florece en un corazón que late, con fuegos y deseos estelares."
+        }
+      },
+      "occasions": [
+        "birthday"
+      ],
+      "art": "ember",
+      "slots": {
+        "lang": {
+          "type": "text",
+          "from": "host",
+          "host": "user.language",
+          "max": 16
+        },
+        "name": {
+          "type": "text",
+          "from": "ai",
+          "max": 24,
+          "about": "What you call the birthday person, as it should appear in the greeting. Leave empty if you do not know."
+        },
+        "age": {
+          "type": "number",
+          "from": "ai",
+          "about": "The age they turn today, only if you know it for sure; otherwise leave it out and the piece skips the number."
+        },
+        "message": {
+          "type": "text",
+          "from": "ai",
+          "max": 160,
+          "about": "Your birthday message in their language: one or two warm sentences that only you could write, drawn from what you know about them."
+        },
+        "from": {
+          "type": "text",
+          "from": "host",
+          "host": "character.name",
+          "max": 40
+        },
+        "date": {
+          "type": "text",
+          "from": "host",
+          "host": "date.iso",
+          "max": 10
+        }
+      },
+      "bundle": "birthday-1.0.0.json",
+      "sha256": "f2602aa767ef288e94b3cdce80f1cdaee3b281f800c86bc3e5bbc92bba7cc7b5",
+      "bytes": 47473
+    },
+    {
+      "id": "christmas-tree",
+      "version": "1.0.0",
+      "sdk": 1,
+      "surface": "stage",
+      "title": "Christmas Tree",
+      "about": "Snow drifts into a glowing particle tree, a star bursts on top and the user's wishes hang on it as ornaments that stay.",
+      "locales": {
+        "zh-CN": {
+          "title": "圣诞树",
+          "about": "雪花汇成一棵发光的粒子圣诞树，树顶星星绽放，用户许下的愿望会变成挂在树上的装饰，一直留着。"
+        },
+        "ja": {
+          "title": "クリスマスツリー",
+          "about": "舞う雪が光の粒のツリーになり、てっぺんの星がはじけ、願いごとがオーナメントとして残ります。"
+        },
+        "ko": {
+          "title": "크리스마스트리",
+          "about": "눈송이가 빛나는 입자 트리가 되고, 꼭대기 별이 터지며, 소원은 장식이 되어 트리에 남습니다."
+        },
+        "de": {
+          "title": "Weihnachtsbaum",
+          "about": "Schnee wird zu einem leuchtenden Partikelbaum, oben zerplatzt ein Stern, und Wünsche bleiben als Schmuck hängen."
+        },
+        "fr": {
+          "title": "Sapin de Noël",
+          "about": "La neige devient un sapin de particules lumineuses, l'étoile éclate au sommet et les vœux restent accrochés en boules."
+        },
+        "es": {
+          "title": "Árbol de Navidad",
+          "about": "La nieve se vuelve un árbol de partículas brillantes, la estrella estalla en la cima y los deseos quedan como adornos."
+        }
+      },
+      "occasions": [
+        "christmas-eve",
+        "christmas"
+      ],
+      "art": "pine",
+      "slots": {
+        "lang": {
+          "type": "text",
+          "from": "host",
+          "host": "user.language",
+          "max": 16
+        },
+        "name": {
+          "type": "text",
+          "from": "ai",
+          "max": 24,
+          "about": "What you call the user, as it should appear in the greeting. Leave empty if you do not know."
+        },
+        "message": {
+          "type": "text",
+          "from": "ai",
+          "max": 160,
+          "about": "Your Christmas message to the user in their language: one or two warm, specific sentences, drawn from what you know about their year."
+        },
+        "from": {
+          "type": "text",
+          "from": "host",
+          "host": "character.name",
+          "max": 40
+        },
+        "year": {
+          "type": "number",
+          "from": "host",
+          "host": "date.year"
+        }
+      },
+      "bundle": "christmas-tree-1.0.0.json",
+      "sha256": "31d7103b8e50444bd475878cb8e070cc0f5cd881ce1ff1e1586dc5e9dd0912a4",
+      "bytes": 52576
+    },
+    {
+      "id": "friday-sunset",
+      "version": "1.0.0",
+      "sdk": 1,
+      "surface": "desktop",
+      "title": "Friday Sunset",
+      "about": "A small window on the desktop where the sun sets as the last workday hours run out; at clock-out the sky turns to a starry weekend and the companion's note appears.",
+      "locales": {
+        "zh-CN": {
+          "title": "周五日落",
+          "about": "桌面上的小窗：最后几个工作小时里太阳慢慢落下，到点下班时天空换成周末的星空，再露出一句留言。"
+        },
+        "ja": {
+          "title": "金曜の夕暮れ",
+          "about": "残りの勤務時間に合わせて夕日が沈む小窓。定時になると週末の星空と一言メモが現れます。"
+        },
+        "ko": {
+          "title": "금요일 노을",
+          "about": "남은 근무 시간 동안 해가 지는 작은 창. 퇴근 시간이 되면 주말 별하늘과 한마디가 나타나요."
+        },
+        "de": {
+          "title": "Freitagssonnenuntergang",
+          "about": "Ein kleines Fenster, in dem die Sonne mit den letzten Arbeitsstunden sinkt; zum Feierabend ein Sternenhimmel und eine Notiz."
+        },
+        "fr": {
+          "title": "Coucher de soleil du vendredi",
+          "about": "Une petite fenêtre où le soleil descend avec les dernières heures de travail ; à la sortie, un ciel étoilé et un mot."
+        },
+        "es": {
+          "title": "Atardecer del viernes",
+          "about": "Una ventanita donde el sol baja con las últimas horas de trabajo; a la salida, un cielo estrellado y una nota."
+        }
+      },
+      "occasions": [
+        "friday-evening"
+      ],
+      "art": "custom",
+      "size": {
+        "width": 380,
+        "height": 240
+      },
+      "slots": {
+        "lang": {
+          "type": "text",
+          "from": "host",
+          "host": "user.language",
+          "max": 16
+        },
+        "end": {
+          "type": "text",
+          "from": "host",
+          "host": "work.end",
+          "max": 5
+        },
+        "name": {
+          "type": "text",
+          "from": "ai",
+          "max": 24,
+          "about": "What you call the user. Leave empty if you do not know."
+        },
+        "note": {
+          "type": "text",
+          "from": "ai",
+          "max": 90,
+          "about": "One short line for the start of their weekend, in their language, about a plan or wish of theirs you know."
+        }
+      },
+      "bundle": "friday-sunset-1.0.0.json",
+      "sha256": "ea46bbb7c1f5a18d61f2beaadb83caebba6affed66458d27d47431c6dbf06523",
+      "bytes": 15176
+    },
+    {
+      "id": "new-year",
+      "version": "1.0.0",
+      "sdk": 1,
+      "surface": "stage",
+      "title": "New Year Countdown",
+      "about": "A black-and-lime split-flap board counts down to midnight with real mechanical ticks; at zero every flap cascades into the new year, paper confetti fires and a boarding pass to the new year prints with your message and the user's resolutions.",
+      "locales": {
+        "zh-CN": {
+          "title": "跨年翻牌倒计时",
+          "about": "黑底荧光绿的机场翻牌屏，带真实的翻页声倒数到零点；归零时整面翻牌像波浪一样翻成新年份，纸屑礼炮齐发，再打印出一张飞往新年的登机牌，写着你的话和用户的新年目标。"
+        },
+        "ja": {
+          "title": "年越しフリップボード",
+          "about": "黒とライムのパタパタ表示板が真夜中まで刻み、ゼロで一斉に新年へ。紙吹雪が舞い、新年行きの搭乗券に言葉と抱負が印字されます。"
+        },
+        "ko": {
+          "title": "새해 플립 보드",
+          "about": "검정과 라임색 플립 보드가 자정까지 째깍째깍 세고, 0이 되면 모든 판이 새해로 넘어가며 종이 꽃가루와 새해행 탑승권이 나옵니다."
+        },
+        "de": {
+          "title": "Silvester-Fallblattanzeige",
+          "about": "Eine schwarz-limettenfarbene Fallblattanzeige tickt bis Mitternacht, dann kippt alles ins neue Jahr, Konfetti fliegt und eine Bordkarte ins neue Jahr wird gedruckt."
+        },
+        "fr": {
+          "title": "Tableau à palettes du Nouvel An",
+          "about": "Un tableau à palettes noir et citron vert compte jusqu'à minuit, puis bascule en cascade vers la nouvelle année, confettis et carte d'embarquement à la clé."
+        },
+        "es": {
+          "title": "Panel de lamas de Año Nuevo",
+          "about": "Un panel de lamas negro y lima cuenta hasta medianoche, luego todo gira en cascada al año nuevo, con confeti y una tarjeta de embarque al nuevo año."
+        }
+      },
+      "occasions": [
+        "new-years-eve",
+        "new-year"
+      ],
+      "art": "noir",
+      "slots": {
+        "lang": {
+          "type": "text",
+          "from": "host",
+          "host": "user.language",
+          "max": 16
+        },
+        "name": {
+          "type": "text",
+          "from": "ai",
+          "max": 24,
+          "about": "What you call the user, as it should appear in the greeting. Leave empty if you do not know."
+        },
+        "message": {
+          "type": "text",
+          "from": "ai",
+          "max": 180,
+          "about": "Your New Year message in their language, printed on their boarding pass: one or two sentences that look back on something real from their year and forward to the next."
+        },
+        "from": {
+          "type": "text",
+          "from": "host",
+          "host": "character.name",
+          "max": 40
+        },
+        "year": {
+          "type": "number",
+          "from": "host",
+          "host": "date.year"
+        },
+        "occasion": {
+          "type": "text",
+          "from": "host",
+          "host": "occasion.id",
+          "max": 48
+        }
+      },
+      "bundle": "new-year-1.0.0.json",
+      "sha256": "b8a8d80a6ac49b47fc8691348ab211ad1659ceaef00fd2f2c9b8919c9a6d2a76",
+      "bytes": 48264
+    },
+    {
+      "id": "spring-festival",
+      "version": "1.0.0",
+      "sdk": 1,
+      "surface": "stage",
+      "title": "Spring Festival Paper-cut",
+      "about": "A lacquered door swings open onto a layered red paper-cut town with lanterns, couplets and plum blossom; turn the 福 upside down, catch red envelopes full of blessings and set off a string of firecrackers.",
+      "locales": {
+        "zh-CN": {
+          "title": "新春剪纸",
+          "about": "推开朱漆大门，是一座层层叠叠的红色剪纸小城：灯笼、春联、梅花；把福字倒过来，接住装满祝福的红包，再点一串鞭炮。"
+        },
+        "ja": {
+          "title": "春節の切り絵",
+          "about": "朱塗りの扉が開くと、提灯と春聯と梅の赤い切り絵の町。福を逆さにし、祝福入りの紅包を受け止め、爆竹を鳴らそう。"
+        },
+        "ko": {
+          "title": "춘절 전지",
+          "about": "붉은 대문이 열리면 등롱과 춘련, 매화가 있는 붉은 전지 마을. 福를 거꾸로 돌리고 덕담 홍바오를 잡고 폭죽을 터뜨려요."
+        },
+        "de": {
+          "title": "Frühlingsfest-Scherenschnitt",
+          "about": "Ein Lacktor öffnet sich zu einer roten Scherenschnitt-Stadt mit Laternen und Pflaumenblüten; dreh das 福 um, fang rote Umschläge, zünde Böller."
+        },
+        "fr": {
+          "title": "Papier découpé du Nouvel An chinois",
+          "about": "Une porte laquée s'ouvre sur une ville de papier rouge découpé ; retourne le 福, attrape des enveloppes rouges et allume les pétards."
+        },
+        "es": {
+          "title": "Papel recortado de Año Nuevo chino",
+          "about": "Una puerta lacada se abre a un pueblo de papel rojo recortado; gira el 福, atrapa sobres rojos con bendiciones y enciende petardos."
+        }
+      },
+      "occasions": [
+        "spring-festival"
+      ],
+      "regions": [
+        "CN"
+      ],
+      "art": "custom",
+      "slots": {
+        "lang": {
+          "type": "text",
+          "from": "host",
+          "host": "user.language",
+          "max": 16
+        },
+        "name": {
+          "type": "text",
+          "from": "ai",
+          "max": 24,
+          "about": "What you call the user, as it should appear in the greeting. Leave empty if you do not know."
+        },
+        "message": {
+          "type": "text",
+          "from": "ai",
+          "max": 160,
+          "about": "Your Spring Festival message in their language: one or two warm sentences tied to their year and the year ahead."
+        },
+        "from": {
+          "type": "text",
+          "from": "host",
+          "host": "character.name",
+          "max": 40
+        },
+        "year": {
+          "type": "number",
+          "from": "host",
+          "host": "date.year"
+        },
+        "couplet": {
+          "type": "list",
+          "from": "ai",
+          "items": 2,
+          "max": 9,
+          "about": "Optional: a spring couplet written for them, two lines of equal length (up to 9 characters each, Chinese ideally), shown on the door posts."
+        },
+        "blessings": {
+          "type": "list",
+          "from": "ai",
+          "items": 8,
+          "max": 28,
+          "about": "Optional: short personal blessings hidden in the red envelopes, in their language, each about something real in their life."
+        }
+      },
+      "bundle": "spring-festival-1.0.0.json",
+      "sha256": "db43b93be0c174cafb73fa5589e52ca247492fb75039f186f7265339f34b8c81",
+      "bytes": 56853
+    }
+  ],
+  "revoked": []
+}
